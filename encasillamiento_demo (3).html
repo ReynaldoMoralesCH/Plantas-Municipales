@@ -1,0 +1,1419 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Simulador de Encasillamiento Municipal — Plantilla demostrativa</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --stone:#E7E8E3; --paper:#F3F3EF; --card:#FBFBF9; --ink:#161E27; --ink2:#3A4652;
+  --line:#D2D3CC; --line2:#E2E3DD; --navy:#1F3A5F; --seal:#7A2E2E;
+  --up:#2E6B4E; --up-bg:#E4EFE8; --hold:#5B6673; --hold-bg:#ECEDE9;
+  --move:#9A6410; --move-bg:#F4EBDA; --vac:#8A8D86; --vac-bg:#EDEEE9;
+  --auth:#1F3A5F; --auth-bg:#E4E9F0;
+  --shadow:0 1px 2px rgba(20,30,39,.06),0 8px 24px rgba(20,30,39,.05);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--stone);color:var(--ink);font-family:Inter,system-ui,sans-serif;font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased}
+.mono{font-family:'IBM Plex Mono',monospace}
+h1,h2,h3,.disp{font-family:Archivo,sans-serif;letter-spacing:-.01em}
+button{font-family:inherit;cursor:pointer}
+::selection{background:var(--seal);color:#fff}
+
+/* Masthead */
+.masthead{background:var(--ink);color:#EDEEE9;padding:20px 28px 0}
+.mh-top{display:flex;align-items:flex-start;justify-content:space-between;gap:20px;max-width:1280px;margin:0 auto}
+.mh-id{display:flex;gap:14px;align-items:flex-start}
+.seal{width:42px;height:42px;border:2px solid var(--seal);border-radius:50%;display:grid;place-items:center;flex:none;margin-top:2px}
+.seal::after{content:"";width:22px;height:22px;border:1px solid rgba(255,255,255,.35);border-radius:50%}
+.mh-kicker{font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:.22em;text-transform:uppercase;color:#A9B4C0}
+.mh-title{font-family:Archivo;font-weight:800;font-size:23px;line-height:1.1;margin:3px 0 2px}
+.mh-sub{font-size:12.5px;color:#9AA6B2}
+.mh-meta{text-align:right;font-family:'IBM Plex Mono',monospace;font-size:11px;color:#8F9BA8;line-height:1.7}
+.mh-meta b{color:#CDD5DD;font-weight:500}
+.tabs{display:flex;gap:2px;max-width:1280px;margin:16px auto 0;flex-wrap:wrap}
+.tab{background:transparent;border:none;color:#8996A3;padding:11px 16px;font-size:13px;font-weight:600;border-bottom:2.5px solid transparent;transition:.15s}
+.tab:hover{color:#DCE1E6}
+.tab.on{color:#fff;border-bottom-color:var(--seal)}
+
+/* Layout */
+.wrap{max-width:1280px;margin:0 auto;padding:24px 28px 80px}
+.view{display:none}.view.on{display:block;animation:fade .25s ease}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+/* KPI strip */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:12px;overflow:hidden;box-shadow:var(--shadow)}
+.kpi{background:var(--card);padding:16px 18px}
+.kpi .lab{font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink2)}
+.kpi .val{font-family:Archivo;font-weight:800;font-size:30px;line-height:1.05;margin-top:5px}
+.kpi .val small{font-size:14px;font-weight:600;color:var(--hold)}
+.kpi .delta{font-size:11.5px;font-weight:600;margin-top:2px}
+.kpi.a .val{color:var(--navy)} .kpi.b .val{color:var(--up)} .kpi.c .val{color:var(--seal)}
+
+.section-t{font-family:Archivo;font-weight:700;font-size:15px;margin:28px 0 12px;display:flex;align-items:center;gap:10px}
+.section-t .n{font-family:'IBM Plex Mono';font-size:11px;color:var(--seal);border:1px solid var(--line);padding:2px 7px;border-radius:5px}
+.lead{color:var(--ink2);max-width:70ch;margin:0 0 4px}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow)}
+.pad{padding:18px 20px}
+
+/* Movement legend / chips */
+.chip{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:600;padding:3px 9px;border-radius:999px;white-space:nowrap}
+.chip::before{content:"";width:7px;height:7px;border-radius:50%}
+.c-up{background:var(--up-bg);color:var(--up)} .c-up::before{background:var(--up)}
+.c-hold{background:var(--hold-bg);color:var(--hold)} .c-hold::before{background:var(--hold)}
+.c-move{background:var(--move-bg);color:var(--move)} .c-move::before{background:var(--move)}
+.c-auth{background:var(--auth-bg);color:var(--auth)} .c-auth::before{background:var(--auth)}
+.c-vac{background:var(--vac-bg);color:var(--vac)} .c-vac::before{background:var(--vac);border-radius:0}
+.c-con{background:#DDEBEE;color:#256270} .c-con::before{background:#2F7D8C}
+.c-asc{background:#EEE7DA;color:#7A5E23} .c-asc::before{background:#9A7B2E}
+.c-asc{background:#E7E0F0;color:#5A3F86} .c-asc::before{background:#6A4C93}
+/* editor */
+#ed-table input{width:52px;font-family:'IBM Plex Mono';font-size:12px;text-align:center;padding:5px 4px;border:1px solid var(--line);border-radius:6px;background:var(--card)}
+#ed-table input:focus{outline:2px solid var(--navy);outline-offset:-1px}
+#ed-table td,#ed-table th{text-align:center;padding:6px 8px}
+#ed-table td.gcol{font-family:Archivo;font-weight:800;background:var(--paper);border-right:1px solid var(--line2)}
+#ed-table tr.sobre input{border-color:var(--seal);background:#F6E7E4}
+#ed-table tfoot td{font-family:'IBM Plex Mono';font-weight:600;border-top:2px solid var(--line);background:var(--paper)}
+input[type=checkbox]{accent-color:var(--seal);width:15px;height:15px}
+/* organigrama */
+.org-root{background:var(--navy);color:#fff;border-radius:10px;padding:14px 20px;display:inline-flex;gap:14px;align-items:baseline;margin-bottom:6px}
+.org-root b{font-family:Archivo;font-size:16px}
+.org-trunk{width:2px;height:16px;background:var(--line);margin-left:34px}
+.org-dir{border:1px solid var(--line);border-radius:10px;background:var(--card);margin-bottom:10px;overflow:hidden}
+.org-dh{display:flex;align-items:center;gap:12px;padding:11px 16px;cursor:pointer;flex-wrap:wrap}
+.org-dh:hover{background:var(--paper)}
+.org-dh .nm{font-family:Archivo;font-weight:700;font-size:14px;flex:1;min-width:210px}
+.org-dh .car{display:inline-block;transition:transform .15s;color:var(--hold);margin-right:2px}
+.org-dir.open .org-dh .car{transform:rotate(90deg)}
+.org-dh .minibar{width:160px;height:10px;border-radius:5px;overflow:hidden;display:flex;background:var(--line2)}
+.org-dh .minibar div{height:100%}
+.org-stat{font-family:'IBM Plex Mono';font-size:11px;color:var(--ink2);display:flex;gap:12px;white-space:nowrap}
+.org-deps{display:none;border-top:1px solid var(--line2);padding:8px 16px 12px}
+.org-dir.open .org-deps{display:block}
+.org-dep{padding:8px 0;border-bottom:1px dashed var(--line2)}
+.org-dep:last-child{border-bottom:none}
+.org-dph{display:flex;gap:10px;align-items:center;cursor:pointer;flex-wrap:wrap}
+.org-dph .dn{font-size:13px;font-weight:600;flex:1;min-width:180px}
+.org-people{display:none;margin-top:8px}
+.org-dep.open .org-people{display:block}
+.badge-p{background:#E3EBE4;color:#2E5B37;border-radius:4px;font-family:'IBM Plex Mono';font-size:9px;padding:1px 5px}
+.badge-c{background:#DDEBEE;color:#256270;border-radius:4px;font-family:'IBM Plex Mono';font-size:9px;padding:1px 5px}
+.badge-s{background:#F2E8D8;color:#8A6A2F;border-radius:4px;font-family:'IBM Plex Mono';font-size:9px;padding:1px 5px}
+
+/* Ladder */
+.est-block{margin-bottom:14px}
+.est-head{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;background:var(--card);border:1px solid var(--line);border-radius:10px 10px 0 0;cursor:pointer}
+.est-head:hover{background:#fff}
+.est-name{font-family:Archivo;font-weight:700;font-size:14px;display:flex;align-items:center;gap:10px}
+.est-name .car{transition:.2s;color:var(--hold)}
+.est-head.open .car{transform:rotate(90deg)}
+.est-stat{display:flex;gap:16px;align-items:center;font-family:'IBM Plex Mono';font-size:11.5px;color:var(--ink2)}
+.est-stat b{color:var(--ink)}
+.rungs{border:1px solid var(--line);border-top:none;border-radius:0 0 10px 10px;overflow:hidden;display:none}
+.est-block.open .rungs{display:block}
+.rung{display:grid;grid-template-columns:64px 1fr 132px;gap:0;border-top:1px solid var(--line2);align-items:stretch}
+.rung:first-child{border-top:none}
+.rung-g{background:var(--paper);display:flex;flex-direction:column;justify-content:center;align-items:center;padding:10px;border-right:1px solid var(--line2)}
+.rung-g .gg{font-family:Archivo;font-weight:800;font-size:19px;line-height:1}
+.rung-g .gl{font-family:'IBM Plex Mono';font-size:8.5px;letter-spacing:.1em;color:var(--hold);text-transform:uppercase}
+.rung-bar{padding:9px 14px;display:flex;flex-direction:column;justify-content:center;gap:6px}
+.bar{height:22px;background:var(--line2);border-radius:4px;overflow:hidden;display:flex;position:relative}
+.bar .seg{height:100%;display:flex;align-items:center;justify-content:center;font-family:'IBM Plex Mono';font-size:10px;font-weight:600;color:#fff;min-width:0}
+.seg-hold{background:var(--hold)} .seg-up{background:var(--up)} .seg-move{background:var(--move)} .seg-auth{background:var(--navy)} .seg-con{background:#2F7D8C} .seg-asc{background:#9A7B2E} .seg-asc{background:#6A4C93}
+.seg-vac{background:repeating-linear-gradient(45deg,#DADBD5,#DADBD5 5px,#E7E8E2 5px,#E7E8E2 10px);color:var(--vac)}
+.rung-lab{font-size:11px;color:var(--ink2);display:flex;gap:8px;flex-wrap:wrap}
+.rung-n{background:var(--card);display:flex;flex-direction:column;justify-content:center;padding:8px 12px;border-left:1px solid var(--line2);font-family:'IBM Plex Mono';font-size:11px}
+.rung-n .r{display:flex;justify-content:space-between;gap:8px}
+.rung-n .r span:first-child{color:var(--hold)}
+.rung-people{grid-column:1/-1;background:var(--paper);border-top:1px dashed var(--line);padding:10px 16px;display:none;flex-wrap:wrap;gap:6px}
+.rung.expand .rung-people{display:flex}
+.rung-bar{cursor:pointer}
+.pers{font-size:11px;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:3px 8px;display:inline-flex;gap:7px;align-items:center}
+.pers .pg{font-family:'IBM Plex Mono';font-size:10px;color:var(--seal)}
+
+/* Table */
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:0 0 12px}
+.inp,select{font-family:inherit;font-size:13px;padding:8px 11px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
+.inp:focus,select:focus{outline:2px solid var(--navy);outline-offset:-1px}
+.search{flex:1;min-width:180px}
+.btn{background:var(--ink);color:#fff;border:none;padding:8px 14px;border-radius:8px;font-size:13px;font-weight:600}
+.btn:hover{background:#28323d}
+.btn.ghost{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.btn.ghost:hover{background:#fff;border-color:var(--ink2)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+.twrap{overflow:auto;border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);background:var(--card)}
+thead th{position:sticky;top:0;background:var(--ink);color:#DCE1E6;font-family:'IBM Plex Mono';font-size:10px;letter-spacing:.08em;text-transform:uppercase;font-weight:500;text-align:left;padding:11px 12px;white-space:nowrap;z-index:2}
+tbody td{padding:9px 12px;border-top:1px solid var(--line2);vertical-align:middle}
+tbody tr:hover{background:var(--paper)}
+.gcell{font-family:'IBM Plex Mono';font-weight:600}
+.arrow{color:var(--hold);margin:0 4px}
+.gnew-up{color:var(--up);font-weight:700}
+.mini-btn{font-size:11px;padding:4px 9px;border-radius:6px;border:1px solid var(--line);background:var(--card);color:var(--ink2)}
+.mini-btn:hover{border-color:var(--navy);color:var(--navy)}
+.count-note{font-family:'IBM Plex Mono';font-size:11px;color:var(--ink2);margin-left:auto}
+
+/* concursos grid */
+.cc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+.cc{background:var(--card);border:1px solid var(--line);border-left:3px solid var(--seal);border-radius:10px;padding:13px 15px;box-shadow:var(--shadow)}
+.cc .e{font-family:'IBM Plex Mono';font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink2)}
+.cc .g{font-family:Archivo;font-weight:800;font-size:17px;margin:2px 0}
+.cc .v{font-size:12px}.cc .v b{font-family:Archivo;font-size:22px;color:var(--seal)}
+
+/* Params */
+.pgrid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.pcard{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 20px;box-shadow:var(--shadow)}
+.pcard h3{margin:0 0 4px;font-size:14px}
+.pcard p{margin:0 0 14px;font-size:12.5px;color:var(--ink2)}
+.switch{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--line2)}
+.switch:first-of-type{border-top:none}
+.tog{width:40px;height:22px;border-radius:999px;background:var(--line);position:relative;transition:.2s;flex:none;border:none}
+.tog::after{content:"";position:absolute;width:16px;height:16px;border-radius:50%;background:#fff;top:3px;left:3px;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.tog.on{background:var(--up)}.tog.on::after{left:21px}
+.switch .sl{font-size:12.5px}.switch .sl b{display:block;font-size:13px;color:var(--ink)}
+.remun td{padding:5px 8px}
+.remun input{width:100%;font-family:'IBM Plex Mono';font-size:12px;padding:5px 7px;border:1px solid var(--line);border-radius:6px;text-align:right}
+.note{font-size:11.5px;color:var(--ink2);background:var(--paper);border:1px dashed var(--line);border-radius:8px;padding:10px 12px;margin-top:12px}
+
+/* modal */
+.ov{position:fixed;inset:0;background:rgba(20,30,39,.45);display:none;place-items:center;z-index:50;padding:20px}
+.ov.on{display:grid}
+.modal{background:var(--card);border-radius:14px;max-width:440px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,.3);overflow:hidden}
+.modal-h{background:var(--ink);color:#fff;padding:16px 20px}
+.modal-h .mt{font-family:Archivo;font-weight:700;font-size:16px}
+.modal-h .ms{font-size:12px;color:#9AA6B2;font-family:'IBM Plex Mono'}
+.modal-b{padding:18px 20px}
+.modal-b label{font-size:11px;font-family:'IBM Plex Mono';letter-spacing:.06em;text-transform:uppercase;color:var(--ink2);display:block;margin:12px 0 5px}
+.modal-f{padding:14px 20px;display:flex;gap:8px;justify-content:flex-end;border-top:1px solid var(--line2)}
+.footer{max-width:1280px;margin:0 auto;padding:20px 28px;color:var(--ink2);font-size:11.5px;border-top:1px solid var(--line)}
+@media(max-width:820px){.pgrid{grid-template-columns:1fr}.mh-meta{display:none}.rung{grid-template-columns:52px 1fr}.rung-n{display:none}}
+
+/* Plant editor */
+.ed-est{margin-bottom:12px;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--card);box-shadow:var(--shadow)}
+.ed-head{display:flex;align-items:center;justify-content:space-between;padding:11px 15px;background:var(--paper);border-bottom:1px solid var(--line)}
+.ed-head .nm{font-family:Archivo;font-weight:700;font-size:14px}
+.ed-head .tot{font-family:'IBM Plex Mono';font-size:11px;color:var(--ink2)}
+.ed-rows{display:flex;flex-wrap:wrap;gap:8px;padding:12px 15px}
+.ed-g{display:flex;align-items:center;gap:7px;border:1px solid var(--line);border-radius:8px;padding:6px 8px 6px 10px;background:var(--card)}
+.ed-g .gl{font-family:'IBM Plex Mono';font-size:11px;color:var(--ink2);white-space:nowrap}
+.ed-g input{width:46px;font-family:'IBM Plex Mono';font-size:13px;text-align:center;border:1px solid var(--line);border-radius:6px;padding:4px}
+.ed-g .rq{width:auto;cursor:pointer}
+.ed-g .rm{border:none;background:none;color:var(--vac);cursor:pointer;font-size:14px;padding:0 2px;line-height:1}
+.ed-g .rm:hover{color:var(--seal)}
+.ed-add{display:flex;gap:6px;align-items:center;padding:0 15px 12px}
+.ed-add input{width:60px;font-family:'IBM Plex Mono';font-size:12px;text-align:center;border:1px solid var(--line);border-radius:6px;padding:5px}
+.ed-note{font-size:11px;color:var(--ink2)}
+.rq-lab{font-size:10px;color:var(--hold);font-family:'IBM Plex Mono'}
+
+/* consolidado origin badges */
+.org{font-size:10.5px;font-weight:600;padding:2px 8px;border-radius:999px;white-space:nowrap}
+.org-a{background:var(--hold-bg);color:var(--hold)} .org-ae{background:#EDE4F0;color:#6B3E7A}
+.org-b{background:#DDEBEE;color:#256270} .org-c{background:var(--up-bg);color:var(--up)} .org-x{background:var(--vac-bg);color:var(--vac)}
+input[type=range]{accent-color:var(--seal)}
+</style>
+</head>
+<body>
+<div class="masthead">
+  <div class="mh-top">
+    <div class="mh-id">
+      <div class="seal"></div>
+      <div>
+        <div class="mh-kicker">Ley N.º 20.922 · Plantilla demostrativa · datos ficticios</div>
+        <div class="mh-title">Encasillamiento y Estructura Municipal</div>
+        <div class="mh-sub">Organigrama · dotación por dependencia · encasillamiento Art. 49 ter Ley N.º 18.695 · secuencia a)–b)–c)</div>
+      </div>
+    </div>
+    
+  </div>
+  <nav class="tabs" id="tabs">
+    <button class="tab on" data-v="planta">Planta (editor)</button>
+    <button class="tab" data-v="resumen">Resumen</button>
+    <button class="tab" data-v="ladder">Escalafón</button>
+    <button class="tab" data-v="nomina">a) Planta titular</button>
+    <button class="tab" data-v="contrata">b) Contrata</button>
+    <button class="tab" data-v="concursos">c) Ascenso / concurso</button>
+    <button class="tab" data-v="consolidado">Consolidado final</button>
+    <button class="tab" data-v="sugerencia">Concurso · contrata</button>
+    <button class="tab" data-v="analisis">Análisis de datos</button>
+    <button class="tab" data-v="params">Parámetros</button>
+  </nav>
+</div>
+
+<div class="wrap">
+  <!-- PLANTA EDITOR -->
+  <section class="view on" id="v-planta">
+    <div class="section-t"><span class="n">00</span> Editor de la planta modificada</div>
+    <p class="lead">Modifique cargos, grados y estamentos de la planta. Todo cambio recalcula de inmediato el encasillamiento (a, b, c), las vacantes y el consolidado. La casilla “C” marca los grados con requisitos específicos, que se proveen por concurso y no por ascenso.</p>
+    <div class="toolbar">
+      <div class="kpi" style="border:1px solid var(--line);border-radius:10px;padding:8px 14px;box-shadow:var(--shadow)"><span class="lab">Total planta</span> <b class="mono" id="ed-total" style="font-size:18px;margin-left:8px">481</b></div>
+      <button class="btn ghost" id="add-est">+ Estamento</button>
+      <button class="btn ghost" id="reset-plant" style="margin-left:auto">Restablecer borrador</button>
+    </div>
+    <div id="editor"></div>
+    <div class="section-t" style="margin-top:24px"><span class="n">01</span> Mejoras de Grado</div>
+    <p class="lead">Mejoras a cargos nominados por Ley o DFL. Ajuste el grado de encasillamiento de cada cargo; la mejora exige un grado superior (número menor) al vigente y solo se aplica si están activadas las Mejoras de Grado en Parámetros.</p>
+    <div id="mejoras-panel"></div>
+    
+  </section>
+
+  <!-- RESUMEN -->
+  <section class="view" id="v-resumen">
+    <div class="kpis" id="kpis"></div>
+    <div class="section-t"><span class="n">00</span> Validación normativa</div>
+    <p class="lead">Verificación en vivo del cumplimiento de la Ley N.º 20.922 y de los cuerpos legales aplicables (Art. 49 bis y 49 ter Ley N.º 18.695; Art. 2.º Ley N.º 18.883; Art. 13 Ley N.º 19.280).</p>
+    <div class="card pad" id="valida"></div>
+    <div class="section-t"><span class="n">01</span> Secuencia del Art. 49 ter</div>
+    <p class="lead">Los cargos de la planta modificada se proveen en etapas consecutivas: planta titular (a), contrata elegible en vacantes de su grado (b), y residual por ascenso y concurso (c).</p>
+    <div class="card pad" id="funnel"></div>
+    <div class="section-t"><span class="n">02</span> Movimientos de planta titular</div>
+    <div class="card pad" id="mov-legend"></div>
+    <div class="section-t"><span class="n">03</span> Resultado de la contrata</div>
+    <div class="card pad" id="contrata-sum"></div>
+    <div class="section-t"><span class="n">04</span> Base legal</div>
+    <div class="card pad" style="font-size:13px;color:var(--ink2);line-height:1.65">
+      <b>Art. 49 ter Ley N.º 18.695</b> — etapas consecutivas:
+      <ul style="margin:10px 0 0;padding-left:18px">
+        <li><b>a)</b> Planta titular en igual grado y estamento. Facultad del Alcalde (párr. 2.º): encasillar a un titular en estamento distinto si quedan vacantes de igual grado y cumple los requisitos.</li>
+        <li><b>b)</b> Contrata asimilada, en vacantes de igual planta y grado: ≥5 años continuos a contrata, requisitos del cargo y Lista N.º 1/2.</li>
+        <li><b>c)</b> Ascenso según escalafón de mérito en cargos sin requisitos específicos (arts. 51–54 Ley N.º 18.883); el resto, concurso público.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ORGANIGRAMA -->
+  
+
+  <!-- LADDER -->
+  <section class="view" id="v-ladder">
+    <div class="section-t"><span class="n">01</span> Escalafón de encasillamiento</div>
+    <p class="lead">Ocupación por etapa en cada grado. Clic en un estamento para desplegar; clic en una barra para ver quiénes ocupan.</p>
+    <div class="toolbar">
+      <div class="chip c-hold">Planta (a)</div>
+      <div class="chip c-up">Mejora / cambio estam.</div>
+      <div class="chip c-con">Contrata (b)</div>
+      <div class="chip c-asc">Ascenso (c)</div>
+      <div class="chip c-vac">Concurso (c)</div>
+      <button class="btn ghost" id="expand-all" style="margin-left:auto">Desplegar todo</button>
+    </div>
+    <div id="ladder"></div>
+  </section>
+
+  <!-- NOMINA PLANTA -->
+  <section class="view" id="v-nomina">
+    <div class="section-t"><span class="n">01</span> Planta titular · etapa a)</div>
+    <p class="lead">Encasillamiento del personal de planta. En “Ajustar” puede aplicar la facultad del Alcalde: cambiar de grado (sin menoscabo) o de estamento (a igual grado, si hay vacante disponible en el estamento de destino).</p>
+    <div class="toolbar">
+      <input class="inp search" id="q" placeholder="Buscar por nombre…">
+      <button class="btn" id="btn-add">+ Agregar funcionario</button>
+      <select class="inp" id="f-est"><option value="">Todos los estamentos</option></select>
+      <select class="inp" id="f-mov">
+        <option value="">Todos los movimientos</option>
+        <option value="up">Mejora / cambio</option>
+        <option value="move">Reubica (suprimido)</option>
+        <option value="hold">Mantiene grado</option>
+        <option value="re">Reencasilla</option>
+        <option value="auth">Autoridad</option>
+      </select>
+      <button class="btn ghost" id="copy-csv">Copiar CSV</button>
+      <button class="btn" id="dl-csv">Descargar CSV</button>
+    </div>
+    <div class="twrap"><table>
+      <thead><tr><th>#</th><th>Funcionario</th><th>Estam. vigente</th><th>Grado</th><th></th><th>Estam. modif.</th><th>Grado</th><th>Año ingreso</th><th>Año en el cargo</th><th>Movimiento</th><th>Facultad</th></tr></thead>
+      <tbody id="tbody"></tbody></table></div>
+    <div class="toolbar" style="margin-top:10px"><span class="count-note" id="tcount"></span></div>
+  </section>
+
+  <!-- CONTRATA -->
+  <section class="view" id="v-contrata">
+    <div class="section-t"><span class="n">01</span> Contrata · etapa b)</div>
+    <p class="lead">Contrata asimilada evaluada contra las vacantes que deja la etapa a). Calce por estamento y grado exacto; los 5 años usan la fecha de servicio como antigüedad continua a contrata.</p>
+    <div class="note" id="c-asimAviso" style="display:none;margin-bottom:14px;border-color:var(--seal);color:var(--ink)"></div>
+    <div class="kpis" id="c-kpis" style="margin-bottom:16px"></div>
+    <div class="section-t"><span class="n">02</span> Calce por estamento y grado</div>
+    <div class="twrap" style="margin-bottom:20px"><table>
+      <thead><tr><th>Estamento</th><th>Grado</th><th>Vacantes (a)</th><th>Contrata elegible</th><th>Encasilla (b)</th><th>Residual</th></tr></thead>
+      <tbody id="c-matrix"></tbody></table></div>
+    <div class="section-t"><span class="n">03</span> Nómina de contrata</div>
+    <div class="toolbar">
+      <input class="inp search" id="cq" placeholder="Buscar por nombre…">
+      <select class="inp" id="cf-est"><option value="">Todos los estamentos</option><option value="PROFESIONAL">Profesional</option><option value="TECNICO">Técnico</option><option value="ADMINISTRATIVO">Administrativo</option><option value="AUXILIAR">Auxiliar</option></select>
+      <select class="inp" id="cf-est-status"><option value="">Todos los estados</option><option value="Encasilla (b)">Encasilla (b)</option><option value="Sin cupo en grado">Elegible sin cupo</option><option value="Grado suprimido (sin calce)">Grado suprimido</option><option value="No elegible">No elegible</option></select>
+      <button class="btn ghost" id="copy-ccsv">Copiar CSV</button>
+      <button class="btn" id="dl-ccsv">Descargar CSV</button>
+      <button class="btn" id="c-add-toggle">+ Agregar contrata</button>
+    </div>
+    <div id="c-add-form" style="display:none;gap:10px;align-items:flex-end;flex-wrap:wrap;margin:2px 0 10px;padding:14px;border:1px solid var(--line2);border-radius:8px;background:var(--card2)">
+      <label style="font-size:11px">Nombre<br><input class="inp" id="c-add-n" placeholder="Nombre y apellidos" style="width:200px"></label>
+      <label style="font-size:11px">Cargo / función<br><input class="inp" id="c-add-cargo" placeholder="p. ej. Analista" style="width:150px"></label>
+      <label style="font-size:11px">Estamento<br><select class="inp" id="c-add-e"><option value="PROFESIONAL">Profesional</option><option value="JEFATURA">Jefatura</option><option value="TECNICO">Técnico</option><option value="ADMINISTRATIVO">Administrativo</option><option value="AUXILIAR">Auxiliar</option></select></label>
+      <label style="font-size:11px">Grado<br><input class="inp" id="c-add-g" type="number" min="1" max="20" placeholder="10" style="width:64px"></label>
+      <label style="font-size:11px">Año ingreso<br><input class="inp" id="c-add-sy" type="number" placeholder="2019" style="width:78px"></label>
+      <label style="font-size:11px">Año en el cargo<br><input class="inp" id="c-add-ac" type="number" placeholder="2021" style="width:88px"></label>
+      <label style="font-size:11px">Calificación<br><select class="inp" id="c-add-l"><option value="">—</option><option value="1">Lista 1</option><option value="2">Lista 2</option><option value="3">Lista 3</option><option value="4">Lista 4</option></select></label>
+      <button class="btn" id="c-add-ok">Agregar</button>
+      <span class="count-note" id="c-add-msg"></span>
+    </div>
+    <div class="twrap"><table>
+      <thead><tr><th>#</th><th>Funcionario</th><th>Cargo / función</th><th>Estamento</th><th>Grado</th><th>Grado 36m</th><th>Lista</th><th>Año ingreso</th><th>Año en el cargo</th><th>Estado (b)</th><th></th></tr></thead>
+      <tbody id="ctbody"></tbody></table></div>
+    <div class="toolbar" style="margin-top:10px"><span class="count-note" id="ctcount"></span></div>
+  </section>
+
+  <!-- ASCENSO / CONCURSO -->
+  <section class="view" id="v-concursos">
+    <div class="section-t"><span class="n">01</span> Ascenso y concurso · etapa c)</div>
+    <p class="lead">Sobre las vacantes que restan tras a) y b), asciende el personal de planta según el escalafón de mérito en los cargos sin requisitos específicos. Cada ascenso libera su grado de origen; la cadena empuja las vacantes al grado inferior, que se provee por concurso.</p>
+    <div class="kpis" id="asc-kpis" style="margin-bottom:18px"></div>
+    <div class="section-t"><span class="n">02</span> Ascensos por estamento</div>
+    <div class="toolbar">
+      <select class="inp" id="af-est"><option value="">Todos los estamentos</option></select>
+      <button class="btn ghost" id="copy-acsv">Copiar CSV</button>
+      <button class="btn" id="dl-acsv">Descargar CSV</button>
+    </div>
+    <div class="twrap" style="margin-bottom:22px"><table>
+      <thead><tr><th>#</th><th>Funcionario</th><th>Estamento</th><th>Grado (a)</th><th></th><th>Grado ascenso</th><th>Mérito (Lista·pts)</th></tr></thead>
+      <tbody id="asc-body"></tbody></table></div>
+    <div class="section-t"><span class="n">03</span> Cargos a concurso público</div>
+    <p class="lead">Vacantes que no se cubren por ascenso: grados con requisitos específicos o sin personal en el grado inmediatamente inferior.</p>
+    <div class="cc-grid" id="cc-grid"></div>
+  </section>
+
+  <!-- CONSOLIDADO -->
+  <section class="view" id="v-consolidado">
+    <div class="section-t"><span class="n">01</span> Consolidado final del encasillamiento</div>
+    <p class="lead">Todos los cargos de la planta modificada con su ocupante y la vía de provisión: planta titular (a), cambio de estamento (a·facultad), contrata (b), ascenso (c) o concurso público.</p>
+    <div class="kpis" id="con-kpis" style="margin-bottom:16px"></div>
+    <div class="toolbar">
+      <input class="inp search" id="conq" placeholder="Buscar por nombre…">
+      <select class="inp" id="conf-est"><option value="">Todos los estamentos</option></select>
+      <select class="inp" id="conf-org">
+        <option value="">Todas las vías</option>
+        <option value="a">Planta titular (a)</option>
+        <option value="ae">Cambio de estamento (a)</option>
+        <option value="b">Contrata (b)</option>
+        <option value="c">Ascenso (c)</option>
+        <option value="x">Concurso público</option>
+      </select>
+      <button class="btn ghost" id="copy-fcsv">Copiar CSV</button>
+      <button class="btn" id="dl-fcsv">Descargar CSV</button>
+    </div>
+    <div class="twrap"><table>
+      <thead><tr><th>#</th><th>Estamento</th><th>Grado</th><th>Ocupante</th><th>Origen</th><th>Vía de provisión</th></tr></thead>
+      <tbody id="con-body"></tbody></table></div>
+    <div class="toolbar" style="margin-top:10px"><span class="count-note" id="concount"></span></div>
+  </section>
+
+  <!-- SUGERENCIA -->
+  <section class="view" id="v-sugerencia">
+    <div class="section-t"><span class="n">01</span> Provisión de cargos a concurso con la contrata disponible</div>
+    <p class="lead">Los cargos que quedan a concurso público (etapa c) pueden ser provistos con contrata que no calzó en la etapa b). El concurso es abierto y no automático, pero la contrata en funciones es candidata natural. Aquí se sugiere, por mérito y dentro de cada estamento, qué contrata podría cubrir esos cargos.</p>
+    <div class="kpis" id="sg-kpis" style="margin-bottom:18px"></div>
+    <div class="section-t"><span class="n">02</span> Cobertura por estamento y grado</div>
+    <div class="twrap" style="margin-bottom:22px"><table>
+      <thead><tr><th>Estamento</th><th>Grado</th><th>Cargos a concurso</th><th>Contrata disponible</th><th>Podría cubrir</th><th>Concurso externo</th></tr></thead>
+      <tbody id="sg-est"></tbody></table></div>
+    <div class="section-t"><span class="n">03</span> Sugerencia de asignación (ordenada por grado)</div>
+    <div class="toolbar">
+      <input class="inp search" id="sgq" placeholder="Buscar por nombre…">
+      <select class="inp" id="sgf-est"><option value="">Todos los estamentos</option><option value="DIRECTIVO">Directivo</option><option value="PROFESIONAL">Profesional</option><option value="JEFATURA">Jefatura</option><option value="TECNICO">Técnico</option><option value="ADMINISTRATIVO">Administrativo</option><option value="AUXILIAR">Auxiliar</option></select>
+      <select class="inp" id="sgf-sit"><option value="">Todas las situaciones</option><option value="cubre">Cubre un cargo</option><option value="sin">Sin cupo de concurso</option></select>
+      <button class="btn ghost" id="copy-sgcsv">Copiar CSV</button>
+      <button class="btn" id="dl-sgcsv">Descargar CSV</button>
+    </div>
+    <div class="twrap"><table>
+      <thead><tr><th>#</th><th>Funcionario (contrata)</th><th>Estamento</th><th>Grado asim.</th><th>Años de servicio</th><th>Situación en etapa b)</th><th>Cargo sugerido a concurso</th></tr></thead>
+      <tbody id="sg-body"></tbody></table></div>
+    <div class="toolbar" style="margin-top:10px"><span class="count-note" id="sg-count"></span></div>
+    <div class="note" style="margin-top:14px">Regla de los 36 meses (Art. 49 ter b): si la contrata tuvo mejora de grado en los últimos 36 meses, indique el <b>grado previo</b> en la columna «Grado 36m» y el encasillamiento se hará en ese grado. — La sugerencia asigna la contrata a cargos a concurso de su <b>mismo grado</b> de asimilación, por mérito (Lista, puntaje y antigüedad). Por el principio de no menoscabo (Art. 49 ter, letra d), no se asigna a un grado inferior: no puede haber disminución de grado ni de remuneraciones. La contrata cuyo grado no tenga cargo a concurso queda sin cupo por esta vía. Es una orientación para el proceso: el concurso público es abierto y su resultado depende del cumplimiento de requisitos y de la evaluación del comité de selección. La contrata "no elegible" para la etapa b) igualmente puede postular al concurso.</div>
+  </section>
+
+  <!-- ANALISIS -->
+  <section class="view" id="v-analisis">
+    <div class="section-t"><span class="n">01</span> ¿Cómo se construyó la nueva planta?</div>
+    <p class="lead">Una lectura clara del resultado para el Alcalde, el Concejo, las autoridades y las asociaciones de funcionarios: de dónde viene la planta, cómo se reparte el personal y si cumple la exigencia legal de profesionalización.</p>
+    <div id="an-headline" style="margin-bottom:6px"></div>
+    <div class="section-t"><span class="n">02</span> La regla del 75% de profesionalización</div>
+    <div class="card pad" id="an-rule"></div>
+    <div class="section-t"><span class="n">03</span> Paso a paso: cómo se llega al resultado</div>
+    <div id="an-steps"></div>
+    <div class="section-t"><span class="n">04</span> Cargos creados por estamento</div>
+    <div class="twrap"><table>
+      <thead><tr><th>Estamento</th><th>¿Requiere título?</th><th>Planta vigente</th><th>Planta nueva</th><th>Creados (+) / Suprimidos (−)</th></tr></thead>
+      <tbody id="an-tbody"></tbody></table></div>
+    <div class="section-t"><span class="n">05</span> Planta nueva completa por estamento y grado</div>
+    <p class="lead">Detalle de la planta propuesta con su cantidad por grado y el diferencial respecto de la planta anterior.</p>
+    <div class="twrap"><table>
+      <thead><tr><th>Estamento</th><th>Grado</th><th>Planta anterior</th><th>Planta nueva</th><th>Diferencial</th></tr></thead>
+      <tbody id="an-full"></tbody><tfoot><tr id="an-full-tot"></tr></tfoot></table></div>
+    <div class="section-t"><span class="n">06</span> La planta en cifras</div>
+    <div class="kpis" id="an-kpis"></div>
+    <div class="note" style="margin-top:14px">El 75% se calcula sobre los cargos <b>efectivamente creados</b> (base bruta, sin descontar los suprimidos) y solo aplica porque la planta aumentó de tamaño. Requieren título profesional o técnico los estamentos de Directivos, Profesionales, Jefaturas y Técnicos; los cargos nominados creados por leyes anteriores (jueces, secretarios abogados, unidades mínimas, administrador municipal, seguridad pública) se excluyen del cálculo legal. Ref.: Art. 49 bis N° 4, Ley N° 20.922.</div>
+  </section>
+
+  <!-- PARAMS -->
+  <section class="view" id="v-params">
+    <div class="section-t"><span class="n">01</span> Parámetros de simulación</div>
+    <p class="lead">Ajuste los criterios de las etapas a), b) y c). Con valores por grado, estima el costo de la planta.</p>
+    <div class="pcard" style="margin-bottom:16px">
+      <h3>Escenarios guardados</h3>
+      <p>Guarde la configuración completa (planta, parámetros, remuneración y ajustes) y recárguela cuando quiera. También puede exportarla a un archivo para compartirla.</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+        <input class="inp" id="sc-name" placeholder="Nombre del escenario…" style="flex:1;min-width:180px">
+        <button class="btn" id="sc-save">Guardar escenario</button>
+        <button class="btn ghost" id="sc-export">Exportar</button>
+        <label class="btn ghost" style="cursor:pointer;margin:0">Importar<input type="file" id="sc-import" accept="application/json,.json" style="display:none"></label>
+      </div>
+      <div id="sc-list" style="margin-top:14px"></div>
+      <div class="note" id="sc-note" style="margin-top:8px;display:none"></div>
+    </div>
+    <div class="pgrid">
+      <div class="pcard">
+        <h3>Etapa a) — planta titular</h3>
+        <p>Reglas de encasillamiento del personal de planta.</p>
+        <div class="switch"><button class="tog on" data-k="art1"></button><div class="sl"><b>Mejoras de Grado</b>Mejoras a cargos nominados por Ley o DFL.</div></div>
+        <div class="switch"><button class="tog on" data-k="sup"></button><div class="sl"><b>Reubicar grados suprimidos sin menoscabo</b>Titulares en grados suprimidos suben al grado subsistente más próximo.</div></div>
+        <div class="switch"><button class="tog on" data-k="fold"></button><div class="sl"><b>Fusionar Asistente Social en Profesional</b>Conforme a la nota del Art. 3.º.</div></div>
+      </div>
+      <div class="pcard">
+        <h3>Etapa b) — contrata</h3>
+        <p>Elegibilidad y calce de la contrata (Art. 49 ter letra b).</p>
+        <div class="switch"><button class="tog on" data-k="etapaB"></button><div class="sl"><b>Aplicar encasillamiento de contrata</b>Ubica contrata elegible en vacantes de su mismo grado.</div></div>
+        <div class="switch"><button class="tog on" data-k="lista"></button><div class="sl"><b>Exigir Lista N.º 1 o N.º 2</b>Filtra por calificación en Distinción o Buena.</div></div>
+        <div class="switch"><button class="tog" data-k="asimTodo"></button><div class="sl"><b>Asimilar toda la contrata a la planta</b>Escenario: encasilla a toda la contrata en su grado (los grados suprimidos, en el último grado del estamento), sin exigir antigüedad, Lista ni cupo. Puede generar sobrecupo a cubrir ampliando la planta.</div></div>
+        <div style="border-top:1px solid var(--line2);padding-top:12px;margin-top:6px">
+          <label style="font-size:11px;font-family:'IBM Plex Mono';letter-spacing:.06em;text-transform:uppercase;color:var(--ink2)">Antigüedad mínima a contrata: <b id="miny-val" style="color:var(--ink)">5</b> años</label>
+          <input type="range" id="miny" min="0" max="15" value="5" style="width:100%;margin-top:8px">
+          <div style="display:flex;justify-content:space-between;font-family:'IBM Plex Mono';font-size:10px;color:var(--hold)"><span>0</span><span>15</span></div>
+          <label style="font-size:11px;font-family:'IBM Plex Mono';letter-spacing:.06em;text-transform:uppercase;color:var(--ink2);margin-top:10px;display:block">Fecha del encasillamiento</label>
+          <input class="inp" id="encdate" type="date" value="2027-01-01" style="width:170px;margin-top:5px"><div class="note" style="margin-top:6px">Los 5 años de antigüedad de la contrata se cuentan hasta esta fecha.</div>
+        </div>
+      </div>
+    </div>
+    <div class="pcard" style="margin-top:16px">
+      <h3>Etapa c) — ascenso</h3>
+      <p>El ascenso sigue el escalafón de mérito (Lista y puntaje, luego antigüedad) y sólo opera en grados sin requisitos específicos. Marque esos grados con la casilla “C” en el editor de planta.</p>
+      <div class="switch" style="border:none;padding-top:0"><button class="tog on" data-k="etapaC"></button><div class="sl"><b>Aplicar ascenso</b>Promueve planta titular a vacantes de grado superior; el residual va a concurso.</div></div>
+    </div>
+    <div class="pcard" style="margin-top:16px">
+      <h3>Valorización por grado <span style="font-weight:400;font-size:12px;color:var(--hold)">(opcional)</span></h3>
+      <p>Costo mensual por grado (Subt. 21) para estimar el impacto presupuestario.</p>
+      <div style="max-height:200px;overflow:auto"><table class="remun"><tbody id="remun-body"></tbody></table></div>
+      <div style="display:flex;gap:16px;flex-wrap:wrap;align-items:flex-end;margin-top:14px;border-top:1px solid var(--line2);padding-top:14px">
+        <div><label style="font-size:11px;font-family:'IBM Plex Mono';letter-spacing:.06em;text-transform:uppercase;color:var(--ink2);display:block;margin-bottom:5px">Reajuste anual (%)</label><input class="inp" id="reaj-pct" value="0" inputmode="decimal" style="width:120px"></div>
+        <div><label style="font-size:11px;font-family:'IBM Plex Mono';letter-spacing:.06em;text-transform:uppercase;color:var(--ink2);display:block;margin-bottom:5px">Año de proyección</label><select class="inp" id="reaj-year" style="width:130px"></select></div>
+        <div class="note" style="flex:1;min-width:200px;margin:0">El reajuste se aplica de forma compuesta a partir de 2027 sobre la escala vigente 2026.</div>
+      </div>
+    </div>
+    <div class="section-t"><span class="n">02</span> Impacto presupuestario estimado</div>
+    <div class="kpis" id="cost-kpis"></div>
+    <div class="section-t"><span class="n">03</span> Máximos legales de contrata y honorarios</div>
+    <p class="lead">Topes calculados sobre el gasto de remuneraciones de la planta. El personal a contrata no puede superar el 40% y los honorarios (Subt. 21.03) el 10% de ese gasto.</p>
+    <div class="kpis" id="cost-legal"></div>
+    <div class="section-t"><span class="n">04</span> Gasto de personal a contrata</div>
+    <p class="lead">Gasto mensual de la contrata existente y cómo disminuye a medida que la contrata se incorpora a la planta (etapa b o asimilación total). El remanente se compara con el tope legal del 40%.</p>
+    <div class="kpis" id="cost-contrata"></div>
+    <div class="note" id="cost-note" style="margin-top:12px">Ingrese valores por grado para calcular el costo por vía de provisión.</div>
+  </section>
+</div>
+
+<div class="footer">
+  Herramienta de apoyo a la decisión — Comité Bipartito. Movimientos derivados del borrador de reglamento y del escalafón vigente al 01·01·2026. Nómina de contrata sobre 168 registros del escalafón; verifique casos límite y cargos “nombre por confirmar” contra el escalafón oficial. El calce b) aplica la lectura estricta de igual grado; el ascenso c) supone que los grados no marcados “C” carecen de requisitos específicos y que asciende sólo el personal de la letra a). La regla de mejora de grado en los últimos 36 meses no se modela por falta de historial de grado en la fuente.
+</div>
+
+<div class="ov" id="addm">
+  <div class="modal">
+    <div class="modal-h"><div class="mt">Agregar funcionario</div><div class="ms">Ingreso manual — se incorpora al encasillamiento</div></div>
+    <div class="modal-b">
+      <label>Calidad jurídica</label>
+      <select class="inp" id="ad-cal" style="width:100%"><option value="planta">Planta titular (etapa a)</option><option value="contrata">Contrata (etapa b)</option></select>
+      <label>Nombre completo</label>
+      <input class="inp" id="ad-nom" style="width:100%" placeholder="Apellido Apellido Nombre">
+      <div style="display:flex;gap:10px">
+        <div style="flex:1"><label>Estamento</label><select class="inp" id="ad-est" style="width:100%"></select></div>
+        <div style="width:90px"><label>Grado</label><input class="inp" id="ad-grado" inputmode="numeric" style="width:100%" placeholder="Nº"></div>
+      </div>
+      <div style="display:flex;gap:10px">
+        <div style="flex:1"><label>Lista calif.</label><select class="inp" id="ad-lista" style="width:100%"><option value="1">Lista 1 (Distinción)</option><option value="2">Lista 2 (Buena)</option><option value="3">Lista 3</option><option value="4">Lista 4</option></select></div>
+        <div style="width:90px"><label>Puntaje</label><input class="inp" id="ad-pts" value="70" inputmode="numeric" style="width:100%"></div>
+        <div style="width:110px"><label>Antig. (año)</label><input class="inp" id="ad-sy" inputmode="numeric" style="width:100%" placeholder="2015"></div>
+      </div>
+      <div class="note" id="ad-note" style="margin-top:12px"></div>
+    </div>
+    <div class="modal-f"><button class="btn ghost" id="ad-cancel">Cancelar</button><button class="btn" id="ad-save">Agregar</button></div>
+  </div>
+</div>
+<div class="ov" id="ov">
+  <div class="modal">
+    <div class="modal-h"><div class="mt" id="ov-name">—</div><div class="ms" id="ov-sub">—</div></div>
+    <div class="modal-b">
+      <label>Estamento (facultad del Alcalde · igual grado, requiere vacante)</label>
+      <select class="inp" id="ov-est" style="width:100%"></select>
+      <label>Grado de encasillamiento (sin menoscabo)</label>
+      <select class="inp" id="ov-grade" style="width:100%"></select>
+      <div class="note" id="ov-note" style="margin-top:12px"></div>
+    </div>
+    <div class="modal-f">
+      <button class="btn ghost" id="ov-reset">Restablecer</button>
+      <button class="btn ghost" id="ov-cancel">Cancelar</button>
+      <button class="btn" id="ov-save">Aplicar</button>
+    </div>
+  </div>
+</div>
+<script>
+const FUNCS=[{"id": 1, "n": "Contreras Cortés Agustín", "e": "ALCALDE", "g": 4, "a": "", "p": null, "sy": null, "ac": null, "l": null, "dir": "", "dep": ""}, {"id": 2, "n": "Sepúlveda Salazar Amanda", "e": "DIRECTIVO", "g": 6, "a": "", "p": null, "sy": null, "ac": null, "l": null, "dir": "", "dep": ""}, {"id": 3, "n": "Vega Cáceres Rafael", "e": "DIRECTIVO", "g": 6, "a": "", "p": null, "sy": null, "ac": null, "l": null, "dir": "", "dep": ""}, {"id": 4, "n": "Flores Vásquez Lucas", "e": "DIRECTIVO", "g": 6, "a": "", "p": null, "sy": null, "ac": null, "l": null, "dir": "", "dep": ""}, {"id": 5, "n": "Contreras Guzmán Joaquín", "e": "DIRECTIVO", "g": 6, "a": "", "p": null, "sy": null, "ac": null, "l": null, "dir": "", "dep": ""}, {"id": 6, "n": "Valenzuela Castillo Bárbara", "e": "DIRECTIVO", "g": 6, "a": "", "p": null, "sy": null, "ac": null, "l": null, "dir": "", "dep": ""}, {"id": 7, "n": "Guzmán Ortiz Catalina", "e": "DIRECTIVO", "g": 6, "a": "", "p": null, "sy": null, "ac": null, "l": null, "dir": "", "dep": ""}, {"id": 8, "n": "Álvarez Salazar Valentina", "e": "DIRECTIVO", "g": 6, "a": "", "p": null, "sy": null, "ac": null, "l": null, "dir": "", "dep": ""}, {"id": 9, "n": "Vergara Vega Renata", "e": "DIRECTIVO", "g": 6, "a": "", "p": null, "sy": null, "ac": null, "l": null, "dir": "", "dep": ""}, {"id": 10, "n": "Martínez Cortés Paula", "e": "DIRECTIVO", "g": 7, "a": "", "p": null, "sy": null, "ac": null, "l": null, "dir": "", "dep": ""}, {"id": 11, "n": "Vásquez Vega Constanza", "e": "DIRECTIVO", "g": 7, "a": "", "p": null, "sy": null, "ac": null, "l": null, "dir": "", "dep": ""}, {"id": 12, "n": "Guzmán Silva Cristóbal", "e": "DIRECTIVO", "g": 7, "a": "", "p": null, "sy": null, "ac": null, "l": null, "dir": "", "dep": ""}, {"id": 13, "n": "Aguilera Figueroa Bárbara", "e": "DIRECTIVO", "g": 8, "a": "", "p": null, "sy": null, "ac": null, "l": null, "dir": "", "dep": ""}, {"id": 14, "n": "Vergara Navarro Valentina", "e": "PROFESIONAL", "g": 9, "a": "", "p": null, "sy": null, "ac": null, "l": null, "dir": "", "dep": ""}, {"id": 15, "n": "Bravo Rojas Joaquín", "e": "PROFESIONAL", "g": 9, "a": "", "p": null, "sy": null, "ac": null, "l": null, "dir": "", "dep": ""}, {"id": 16, "n": "Núñez Flores Francisca", "e": "PROFESIONAL", "g": 9, "a": "", "p": null, "sy": null, "ac": null, "l": null, "dir": "", "dep": ""}, {"id": 17, "n": "Cáceres Herrera Constanza", "e": "PROFESIONAL", "g": 9, "a": "", "p": null, "sy": null, "ac": null, "l": null, "dir": "", "dep": ""}, {"id": 18, "n": "Guzmán Gutiérrez Isidora", "e": "PROFESIONAL", "g": 10, "a": "", "p": null, "sy": null, "ac": null, "l": null, "dir": "", "dep": ""}, {"id": 19, "n": "Sepúlveda Morales Felipe", "e": "PROFESIONAL", "g": 10, "a": "", "p": null, "sy": null, "ac": null, "l": null, "dir": "", "dep": ""}, {"id": 20, "n": "Martínez Álvarez Matías", "e": "PROFESIONAL", "g": 11, "a": "", "p": null, "sy": null, "ac": null, "l": null, "dir": "", "dep": ""}, {"id": 21, "n": "Castillo Flores Vicente", "e": "PROFESIONAL", "g": 11, "a": "", "p": null, "sy": null, "ac": null, "l": null, "dir": "", "dep": ""}, {"id": 22, "n": "Aguilera Soto Javiera", "e": "JEFATURA", "g": 8, "a": "", "p": null, "sy": null, "ac": null, "l": null, "dir": "", "dep": ""}, {"id": 23, "n": "Riquelme Cortés Catalina", "e": "JEFATURA", "g": 9, "a": "", "p": null, "sy": null, "ac": null, "l": null, "dir": "", "dep": ""}, {"id": 24, "n": "Silva Vásquez Javiera", "e": "JEFATURA", "g": 11, "a": "", "p": null, "sy": null, "ac": null, "l": null, "dir": "", "dep": ""}, {"id": 25, "n": "Flores Sandoval Emilia", "e": "JEFATURA", "g": 11, "a": "", "p": null, "sy": null, "ac": null, "l": null, "dir": "", "dep": ""}, {"id": 26, "n": "Sandoval Bravo Emilio", "e": "JEFATURA", "g": 12, "a": "", "p": null, "sy": null, "ac": null, "l": null, "dir": "", "dep": ""}, {"id": 27, "n": "Araya Bravo Catalina", "e": "TECNICO", "g": 10, "a": "", "p": null, "sy": null, "ac": null, "l": null, "dir": "", "dep": ""}, {"id": 28, "n": "Sandoval Peña Felipe", "e": "TECNICO", "g": 10, "a": "", "p": null, "sy": null, "ac": null, "l": null, "dir": "", "dep": ""}, {"id": 29, "n": "Aguilera Martínez Cristóbal", "e": "TECNICO", "g": 10, "a": "", "p": null, "sy": null, "ac": null, "l": null, "dir": "", "dep": ""}, {"id": 30, "n": "Guzmán Salazar Camila", "e": "TECNICO", "g": 11, "a": "", "p": null, "sy": null, "ac": null, "l": null, "dir": "", "dep": ""}, {"id": 31, "n": "Guzmán Herrera Emilio", "e": "TECNICO", "g": 12, "a": "", "p": null, "sy": null, "ac": null, "l": null, "dir": "", "dep": ""}, {"id": 32, "n": "Núñez Soto Benjamín", "e": "TECNICO", "g": 13, "a": "", "p": null, "sy": null, "ac": null, "l": null, "dir": "", "dep": ""}, {"id": 33, "n": "Bravo Silva Antonia", "e": "TECNICO", "g": 13, "a": "", "p": null, "sy": null, "ac": null, "l": null, "dir": "", "dep": ""}, {"id": 34, "n": "Álvarez Pizarro Diego", "e": "TECNICO", "g": 15, "a": "", "p": null, "sy": null, "ac": null, "l": null, "dir": "", "dep": ""}, {"id": 35, "n": "Flores Pizarro Catalina", "e": "ADMINISTRATIVO", "g": 11, "a": "", "p": null, "sy": null, "ac": null, "l": null, "dir": "", "dep": ""}, {"id": 36, "n": "Flores Figueroa Rafael", "e": "ADMINISTRATIVO", "g": 11, "a": "", "p": null, "sy": null, "ac": null, "l": null, "dir": "", "dep": ""}, {"id": 37, "n": "Sandoval Gutiérrez Antonia", "e": "ADMINISTRATIVO", "g": 11, "a": "", "p": null, "sy": null, "ac": null, "l": null, "dir": "", "dep": ""}, {"id": 38, "n": "Flores Vergara Sebastián", "e": "ADMINISTRATIVO", "g": 12, "a": "", "p": null, "sy": null, "ac": null, "l": null, "dir": "", "dep": ""}, {"id": 39, "n": "Morales Herrera Matías", "e": "ADMINISTRATIVO", "g": 12, "a": "", "p": null, "sy": null, "ac": null, "l": null, "dir": "", "dep": ""}, {"id": 40, "n": "Morales Espinoza Agustín", "e": "ADMINISTRATIVO", "g": 13, "a": "", "p": null, "sy": null, "ac": null, "l": null, "dir": "", "dep": ""}, {"id": 41, "n": "Núñez Reyes Vicente", "e": "ADMINISTRATIVO", "g": 13, "a": "", "p": null, "sy": null, "ac": null, "l": null, "dir": "", "dep": ""}, {"id": 42, "n": "Sandoval Vega Tomás", "e": "ADMINISTRATIVO", "g": 13, "a": "", "p": null, "sy": null, "ac": null, "l": null, "dir": "", "dep": ""}, {"id": 43, "n": "Flores Vásquez Javiera", "e": "ADMINISTRATIVO", "g": 13, "a": "", "p": null, "sy": null, "ac": null, "l": null, "dir": "", "dep": ""}, {"id": 44, "n": "Salazar Soto Andrés", "e": "ADMINISTRATIVO", "g": 13, "a": "", "p": null, "sy": null, "ac": null, "l": null, "dir": "", "dep": ""}, {"id": 45, "n": "Navarro Silva Agustín", "e": "ADMINISTRATIVO", "g": 14, "a": "", "p": null, "sy": null, "ac": null, "l": null, "dir": "", "dep": ""}, {"id": 46, "n": "Núñez Bravo Lucas", "e": "ADMINISTRATIVO", "g": 14, "a": "", "p": null, "sy": null, "ac": null, "l": null, "dir": "", "dep": ""}, {"id": 47, "n": "Núñez Araya Isidora", "e": "ADMINISTRATIVO", "g": 14, "a": "", "p": null, "sy": null, "ac": null, "l": null, "dir": "", "dep": ""}, {"id": 48, "n": "Valenzuela Riquelme Andrés", "e": "ADMINISTRATIVO", "g": 14, "a": "", "p": null, "sy": null, "ac": null, "l": null, "dir": "", "dep": ""}, {"id": 49, "n": "Reyes Valenzuela Antonia", "e": "ADMINISTRATIVO", "g": 14, "a": "", "p": null, "sy": null, "ac": null, "l": null, "dir": "", "dep": ""}, {"id": 50, "n": "Vega Sandoval Vicente", "e": "ADMINISTRATIVO", "g": 14, "a": "", "p": null, "sy": null, "ac": null, "l": null, "dir": "", "dep": ""}, {"id": 51, "n": "Herrera Salazar Rafael", "e": "ADMINISTRATIVO", "g": 14, "a": "", "p": null, "sy": null, "ac": null, "l": null, "dir": "", "dep": ""}, {"id": 52, "n": "Navarro Álvarez Rafael", "e": "ADMINISTRATIVO", "g": 15, "a": "", "p": null, "sy": null, "ac": null, "l": null, "dir": "", "dep": ""}, {"id": 53, "n": "Riquelme Silva Nicolás", "e": "ADMINISTRATIVO", "g": 16, "a": "", "p": null, "sy": null, "ac": null, "l": null, "dir": "", "dep": ""}, {"id": 54, "n": "Gutiérrez Navarro Isidora", "e": "ADMINISTRATIVO", "g": 16, "a": "", "p": null, "sy": null, "ac": null, "l": null, "dir": "", "dep": ""}, {"id": 55, "n": "Aguilera Castillo Daniela", "e": "AUXILIAR", "g": 13, "a": "", "p": null, "sy": null, "ac": null, "l": null, "dir": "", "dep": ""}, {"id": 56, "n": "Vergara Martínez Magdalena", "e": "AUXILIAR", "g": 13, "a": "", "p": null, "sy": null, "ac": null, "l": null, "dir": "", "dep": ""}, {"id": 57, "n": "Contreras Vega Francisca", "e": "AUXILIAR", "g": 13, "a": "", "p": null, "sy": null, "ac": null, "l": null, "dir": "", "dep": ""}, {"id": 58, "n": "Soto Espinoza Isidora", "e": "AUXILIAR", "g": 13, "a": "", "p": null, "sy": null, "ac": null, "l": null, "dir": "", "dep": ""}, {"id": 59, "n": "Cortés Bravo Constanza", "e": "AUXILIAR", "g": 13, "a": "", "p": null, "sy": null, "ac": null, "l": null, "dir": "", "dep": ""}, {"id": 60, "n": "Espinoza Peña Antonia", "e": "AUXILIAR", "g": 13, "a": "", "p": null, "sy": null, "ac": null, "l": null, "dir": "", "dep": ""}, {"id": 61, "n": "Reyes Fuentes Emilio", "e": "AUXILIAR", "g": 13, "a": "", "p": null, "sy": null, "ac": null, "l": null, "dir": "", "dep": ""}, {"id": 62, "n": "Peña Vega Fernanda", "e": "AUXILIAR", "g": 13, "a": "", "p": null, "sy": null, "ac": null, "l": null, "dir": "", "dep": ""}, {"id": 63, "n": "Miranda Bravo Emilia", "e": "AUXILIAR", "g": 13, "a": "", "p": null, "sy": null, "ac": null, "l": null, "dir": "", "dep": ""}, {"id": 64, "n": "Espinoza Vásquez Andrés", "e": "AUXILIAR", "g": 13, "a": "", "p": null, "sy": null, "ac": null, "l": null, "dir": "", "dep": ""}, {"id": 65, "n": "Castillo Valenzuela Josefa", "e": "AUXILIAR", "g": 13, "a": "", "p": null, "sy": null, "ac": null, "l": null, "dir": "", "dep": ""}, {"id": 66, "n": "Cáceres Riquelme Martín", "e": "AUXILIAR", "g": 13, "a": "", "p": null, "sy": null, "ac": null, "l": null, "dir": "", "dep": ""}, {"id": 67, "n": "Cortés Cáceres Cristóbal", "e": "AUXILIAR", "g": 13, "a": "", "p": null, "sy": null, "ac": null, "l": null, "dir": "", "dep": ""}, {"id": 68, "n": "Navarro Ortiz Carolina", "e": "AUXILIAR", "g": 13, "a": "", "p": null, "sy": null, "ac": null, "l": null, "dir": "", "dep": ""}, {"id": 69, "n": "Espinoza Morales Magdalena", "e": "AUXILIAR", "g": 13, "a": "", "p": null, "sy": null, "ac": null, "l": null, "dir": "", "dep": ""}, {"id": 70, "n": "Contreras Morales Cristóbal", "e": "AUXILIAR", "g": 13, "a": "", "p": null, "sy": null, "ac": null, "l": null, "dir": "", "dep": ""}, {"id": 71, "n": "Navarro Pizarro Sebastián", "e": "AUXILIAR", "g": 13, "a": "", "p": null, "sy": null, "ac": null, "l": null, "dir": "", "dep": ""}, {"id": 72, "n": "Espinoza Morales Constanza", "e": "AUXILIAR", "g": 14, "a": "", "p": null, "sy": null, "ac": null, "l": null, "dir": "", "dep": ""}, {"id": 73, "n": "Lagos Cáceres Francisca", "e": "AUXILIAR", "g": 14, "a": "", "p": null, "sy": null, "ac": null, "l": null, "dir": "", "dep": ""}, {"id": 74, "n": "Figueroa Lagos Emilia", "e": "AUXILIAR", "g": 14, "a": "", "p": null, "sy": null, "ac": null, "l": null, "dir": "", "dep": ""}, {"id": 75, "n": "Cortés Morales Rodrigo", "e": "AUXILIAR", "g": 14, "a": "", "p": null, "sy": null, "ac": null, "l": null, "dir": "", "dep": ""}, {"id": 76, "n": "Vega Lagos Matías", "e": "AUXILIAR", "g": 14, "a": "", "p": null, "sy": null, "ac": null, "l": null, "dir": "", "dep": ""}, {"id": 77, "n": "Cortés Gutiérrez Matías", "e": "AUXILIAR", "g": 14, "a": "", "p": null, "sy": null, "ac": null, "l": null, "dir": "", "dep": ""}, {"id": 78, "n": "Valenzuela Contreras Martín", "e": "AUXILIAR", "g": 14, "a": "", "p": null, "sy": null, "ac": null, "l": null, "dir": "", "dep": ""}, {"id": 79, "n": "Fuentes Riquelme Benjamín", "e": "AUXILIAR", "g": 14, "a": "", "p": null, "sy": null, "ac": null, "l": null, "dir": "", "dep": ""}, {"id": 80, "n": "Núñez Figueroa Trinidad", "e": "AUXILIAR", "g": 14, "a": "", "p": null, "sy": null, "ac": null, "l": null, "dir": "", "dep": ""}, {"id": 81, "n": "Miranda Aguilera Andrés", "e": "AUXILIAR", "g": 14, "a": "", "p": null, "sy": null, "ac": null, "l": null, "dir": "", "dep": ""}, {"id": 82, "n": "Vega Espinoza Diego", "e": "AUXILIAR", "g": 14, "a": "", "p": null, "sy": null, "ac": null, "l": null, "dir": "", "dep": ""}, {"id": 83, "n": "Cáceres Núñez Catalina", "e": "AUXILIAR", "g": 15, "a": "", "p": null, "sy": null, "ac": null, "l": null, "dir": "", "dep": ""}, {"id": 84, "n": "Vergara Ortiz Fernanda", "e": "AUXILIAR", "g": 15, "a": "", "p": null, "sy": null, "ac": null, "l": null, "dir": "", "dep": ""}, {"id": 85, "n": "Salazar Peña Valentina", "e": "AUXILIAR", "g": 15, "a": "", "p": null, "sy": null, "ac": null, "l": null, "dir": "", "dep": ""}, {"id": 86, "n": "Valenzuela Aguilera Emilia", "e": "AUXILIAR", "g": 15, "a": "", "p": null, "sy": null, "ac": null, "l": null, "dir": "", "dep": ""}, {"id": 87, "n": "Guzmán Espinoza Gabriel", "e": "AUXILIAR", "g": 16, "a": "", "p": null, "sy": null, "ac": null, "l": null, "dir": "", "dep": ""}, {"id": 88, "n": "Flores Contreras Rodrigo", "e": "AUXILIAR", "g": 17, "a": "", "p": null, "sy": null, "ac": null, "l": null, "dir": "", "dep": ""}, {"id": 89, "n": "Muñoz Araya Catalina", "e": "AUXILIAR", "g": 17, "a": "", "p": null, "sy": null, "ac": null, "l": null, "dir": "", "dep": ""}, {"id": 90, "n": "Silva Vásquez Cristóbal", "e": "AUXILIAR", "g": 17, "a": "", "p": null, "sy": null, "ac": null, "l": null, "dir": "", "dep": ""}];
+const CONTRATA=[{"id": 1000, "n": "Vergara Martínez Paula", "e": "PROFESIONAL", "g": 10, "l": null, "p": null, "sy": null, "ac": null, "dir": "", "dep": ""}, {"id": 1001, "n": "Ortiz Morales Isidora", "e": "PROFESIONAL", "g": 10, "l": null, "p": null, "sy": null, "ac": null, "dir": "", "dep": ""}, {"id": 1002, "n": "Navarro Salazar Andrés", "e": "PROFESIONAL", "g": 10, "l": null, "p": null, "sy": null, "ac": null, "dir": "", "dep": ""}, {"id": 1003, "n": "Vergara Cortés Constanza", "e": "PROFESIONAL", "g": 11, "l": null, "p": null, "sy": null, "ac": null, "dir": "", "dep": ""}, {"id": 1004, "n": "Guzmán Lagos Emilia", "e": "PROFESIONAL", "g": 11, "l": null, "p": null, "sy": null, "ac": null, "dir": "", "dep": ""}, {"id": 1005, "n": "Martínez Figueroa Rodrigo", "e": "TECNICO", "g": 13, "l": null, "p": null, "sy": null, "ac": null, "dir": "", "dep": ""}, {"id": 1006, "n": "Figueroa Morales Andrés", "e": "TECNICO", "g": 13, "l": null, "p": null, "sy": null, "ac": null, "dir": "", "dep": ""}, {"id": 1007, "n": "Flores Herrera Emilia", "e": "TECNICO", "g": 13, "l": null, "p": null, "sy": null, "ac": null, "dir": "", "dep": ""}, {"id": 1008, "n": "Peña Soto Antonia", "e": "TECNICO", "g": 15, "l": null, "p": null, "sy": null, "ac": null, "dir": "", "dep": ""}, {"id": 1009, "n": "Vega Riquelme Magdalena", "e": "TECNICO", "g": 15, "l": null, "p": null, "sy": null, "ac": null, "dir": "", "dep": ""}, {"id": 1010, "n": "Vásquez Castro Antonia", "e": "TECNICO", "g": 15, "l": null, "p": null, "sy": null, "ac": null, "dir": "", "dep": ""}, {"id": 1011, "n": "Sandoval Bravo Nicolás", "e": "ADMINISTRATIVO", "g": 14, "l": null, "p": null, "sy": null, "ac": null, "dir": "", "dep": ""}, {"id": 1012, "n": "Pizarro Figueroa Cristóbal", "e": "ADMINISTRATIVO", "g": 14, "l": null, "p": null, "sy": null, "ac": null, "dir": "", "dep": ""}, {"id": 1013, "n": "Soto Miranda Felipe", "e": "ADMINISTRATIVO", "g": 14, "l": null, "p": null, "sy": null, "ac": null, "dir": "", "dep": ""}, {"id": 1014, "n": "Sandoval Núñez Javiera", "e": "ADMINISTRATIVO", "g": 14, "l": null, "p": null, "sy": null, "ac": null, "dir": "", "dep": ""}, {"id": 1015, "n": "Soto Morales Catalina", "e": "ADMINISTRATIVO", "g": 15, "l": null, "p": null, "sy": null, "ac": null, "dir": "", "dep": ""}, {"id": 1016, "n": "Valenzuela Vásquez Felipe", "e": "ADMINISTRATIVO", "g": 15, "l": null, "p": null, "sy": null, "ac": null, "dir": "", "dep": ""}, {"id": 1017, "n": "Sepúlveda Martínez Josefa", "e": "ADMINISTRATIVO", "g": 16, "l": null, "p": null, "sy": null, "ac": null, "dir": "", "dep": ""}, {"id": 1018, "n": "Zúñiga Flores Sofía", "e": "ADMINISTRATIVO", "g": 16, "l": null, "p": null, "sy": null, "ac": null, "dir": "", "dep": ""}, {"id": 1019, "n": "Castillo Fuentes Rafael", "e": "ADMINISTRATIVO", "g": 16, "l": null, "p": null, "sy": null, "ac": null, "dir": "", "dep": ""}, {"id": 1020, "n": "Araya Núñez Francisca", "e": "AUXILIAR", "g": 14, "l": null, "p": null, "sy": null, "ac": null, "dir": "", "dep": ""}, {"id": 1021, "n": "Rojas Valenzuela Matías", "e": "AUXILIAR", "g": 14, "l": null, "p": null, "sy": null, "ac": null, "dir": "", "dep": ""}, {"id": 1022, "n": "Silva Martínez Sofía", "e": "AUXILIAR", "g": 14, "l": null, "p": null, "sy": null, "ac": null, "dir": "", "dep": ""}, {"id": 1023, "n": "Carrasco Cáceres Martín", "e": "AUXILIAR", "g": 16, "l": null, "p": null, "sy": null, "ac": null, "dir": "", "dep": ""}, {"id": 1024, "n": "Riquelme Sandoval Trinidad", "e": "AUXILIAR", "g": 16, "l": null, "p": null, "sy": null, "ac": null, "dir": "", "dep": ""}];
+const SUP=[];
+const MOD=[{"e": "ALCALDE", "g": 4, "c": 1, "rq": 0}, {"e": "DIRECTIVO", "g": 6, "c": 8, "rq": 0}, {"e": "DIRECTIVO", "g": 7, "c": 7, "rq": 0}, {"e": "PROFESIONAL", "g": 8, "c": 6, "rq": 0}, {"e": "PROFESIONAL", "g": 9, "c": 8, "rq": 0}, {"e": "PROFESIONAL", "g": 10, "c": 12, "rq": 0}, {"e": "PROFESIONAL", "g": 11, "c": 13, "rq": 0}, {"e": "JEFATURA", "g": 7, "c": 1, "rq": 0}, {"e": "JEFATURA", "g": 8, "c": 5, "rq": 0}, {"e": "JEFATURA", "g": 9, "c": 1, "rq": 0}, {"e": "JEFATURA", "g": 10, "c": 1, "rq": 0}, {"e": "JEFATURA", "g": 11, "c": 2, "rq": 0}, {"e": "JEFATURA", "g": 12, "c": 1, "rq": 0}, {"e": "TECNICO", "g": 9, "c": 4, "rq": 0}, {"e": "TECNICO", "g": 10, "c": 1, "rq": 0}, {"e": "TECNICO", "g": 11, "c": 2, "rq": 0}, {"e": "TECNICO", "g": 12, "c": 2, "rq": 0}, {"e": "TECNICO", "g": 13, "c": 2, "rq": 0}, {"e": "TECNICO", "g": 15, "c": 23, "rq": 0}, {"e": "ADMINISTRATIVO", "g": 11, "c": 4, "rq": 0}, {"e": "ADMINISTRATIVO", "g": 12, "c": 5, "rq": 0}, {"e": "ADMINISTRATIVO", "g": 13, "c": 5, "rq": 0}, {"e": "ADMINISTRATIVO", "g": 14, "c": 9, "rq": 0}, {"e": "ADMINISTRATIVO", "g": 15, "c": 3, "rq": 0}, {"e": "ADMINISTRATIVO", "g": 16, "c": 8, "rq": 0}, {"e": "AUXILIAR", "g": 13, "c": 17, "rq": 0}, {"e": "AUXILIAR", "g": 14, "c": 13, "rq": 0}, {"e": "AUXILIAR", "g": 15, "c": 4, "rq": 0}, {"e": "AUXILIAR", "g": 16, "c": 2, "rq": 0}, {"e": "AUXILIAR", "g": 17, "c": 8, "rq": 0}];
+
+/* ===== CONFIG ===== */
+const EST_ORDER=["ALCALDE","DIRECTIVO","PROFESIONAL","ASISTENTE_SOCIAL","JEFATURA","TECNICO","ADMINISTRATIVO","AUXILIAR"];
+const BASE_LABEL={ALCALDE:"Alcalde",DIRECTIVO:"Directivo",PROFESIONAL:"Profesional",ASISTENTE_SOCIAL:"Asistente Social",JEFATURA:"Jefatura",TECNICO:"Técnico",ADMINISTRATIVO:"Administrativo",AUXILIAR:"Auxiliar"};
+const DISP={"ESPECIALIZADO/TECNICO":"Especializado/Técnico","ASISTENTE SOCIAL O PROFESOR DE ESTADO":"Asistente Social","DIRECTIVO":"Directivo","PROFESIONAL":"Profesional","JEFATURA":"Jefatura","ADMINISTRATIVO":"Administrativo","AUXILIAR":"Auxiliar","TECNICO":"Técnico"};
+const customLabels={};
+function EST_LABEL(e){return BASE_LABEL[e]||customLabels[e]||e.charAt(0)+e.slice(1).toLowerCase();}
+const rules={art1:true,sup:true,fold:true,etapaB:true,lista:true,etapaC:true,asimTodo:false};
+const params={minY:5,refYear:2027,encDate:"2027-01-01"};
+const overrides={};const mejoras={};const remun={2:10034291,3:6452970,4:6229609,5:5655749,6:5065738,7:4168900,8:3543008,9:2986126,10:2521286,11:2150451,12:2002840,13:1433280,14:1267639,15:1129311,16:1084029};
+const reaj={pct:0,year:2026};
+FUNCS.forEach(f=>{if(/GONZALEZ LOPEZ DANIELA|BARRIA CHATEAU ALVARO/i.test(f.n)){f.jrem=8268462;f.juez=true;}});
+const VIGENTE_EG={"DIRECTIVO|4": 1, "DIRECTIVO|6": 8, "DIRECTIVO|7": 3, "DIRECTIVO|8": 1, "PROFESIONAL|9": 4, "PROFESIONAL|10": 2, "PROFESIONAL|11": 2, "JEFATURA|8": 1, "JEFATURA|9": 1, "JEFATURA|11": 2, "JEFATURA|12": 1, "TECNICO|10": 3, "TECNICO|11": 1, "TECNICO|12": 1, "TECNICO|13": 2, "TECNICO|15": 1, "ADMINISTRATIVO|11": 3, "ADMINISTRATIVO|12": 2, "ADMINISTRATIVO|13": 5, "ADMINISTRATIVO|14": 7, "ADMINISTRATIVO|15": 1, "ADMINISTRATIVO|16": 2, "AUXILIAR|13": 17, "AUXILIAR|14": 11, "AUXILIAR|15": 4, "AUXILIAR|16": 1, "AUXILIAR|17": 3};
+const TITULO=new Set(["DIRECTIVO","PROFESIONAL","JEFATURA","TECNICO"]);
+
+/* plant editable */
+let plant=MOD.map(m=>({e:m.e,g:m.g,c:m.c,rq:0}));
+let modMap={},modGrades={};
+function rebuildPlant(){modMap={};modGrades={};plant.forEach(m=>{if(m.c>0||m.e==="ASISTENTE_SOCIAL"){modMap[m.e+"|"+m.g]=m.c;(modGrades[m.e]=modGrades[m.e]||new Set()).add(m.g);}});}
+/* separa/fusiona físicamente el estamento Asistente Social en la planta según rules.fold */
+function splitAsistente(){
+  if(plant.some(m=>m.e==="ASISTENTE_SOCIAL"))return;
+  const asv={};FUNCS.forEach(f=>{if(f.e==="ASISTENTE SOCIAL O PROFESOR DE ESTADO"&&!overrides[f.id])asv[f.g]=(asv[f.g]||0)+1;});
+  Object.keys(asv).map(Number).sort((a,b)=>a-b).forEach(g=>{const n=asv[g];
+    const pm=plant.find(m=>m.e==="PROFESIONAL"&&m.g===g);const carve=pm?Math.min(n,pm.c):n;
+    if(pm)pm.c=Math.max(0,pm.c-carve);
+    plant.push({e:"ASISTENTE_SOCIAL",g:g,c:carve,rq:0});});
+}
+function mergeAsistente(){
+  plant.filter(m=>m.e==="ASISTENTE_SOCIAL").forEach(m=>{const pm=plant.find(x=>x.e==="PROFESIONAL"&&x.g===m.g);
+    if(pm)pm.c+=m.c;else if(m.c>0)plant.push({e:"PROFESIONAL",g:m.g,c:m.c,rq:0});});
+  plant=plant.filter(m=>m.e!=="ASISTENTE_SOCIAL");
+}
+function applyFold(){ if(rules.fold)mergeAsistente(); else splitAsistente(); }
+function estList(){const s=[...EST_ORDER];plant.forEach(m=>{if(!s.includes(m.e))s.push(m.e)});return s.filter(e=>modGrades[e]&&modGrades[e].size);}
+function rqOf(e,g){const m=plant.find(x=>x.e===e&&x.g===g);return m?(m.rq||0):0;}
+
+function targetEst(e){if(e==="ESPECIALIZADO/TECNICO")return "TECNICO";if(e==="ASISTENTE SOCIAL O PROFESOR DE ESTADO")return rules.fold?"PROFESIONAL":"ASISTENTE_SOCIAL";return e;}
+const MOV={auth:{cls:"c-auth",seg:"seg-auth",t:"Autoridad"},up:{cls:"c-up",seg:"seg-up",t:"Mejora de grado"},ae:{cls:"c-up",seg:"seg-up",t:"Cambio de estamento"},hold:{cls:"c-hold",seg:"seg-hold",t:"Mantiene grado"},re:{cls:"c-hold",seg:"seg-hold",t:"Reencasilla"},move:{cls:"c-move",seg:"seg-move",t:"Reubica (suprimido)"}};
+const CST={"Encasilla (b)":"c-con","Sin cupo en grado":"c-vac","Grado suprimido (sin calce)":"c-move","No elegible":"c-hold"};
+
+/* ===== a) PLANTA ===== */
+function baseTarget(f){
+  const e0=f.e,g0=f.g,te=targetEst(e0);
+  if(rules.art1&&mejoras[f.id]!=null&&mejoras[f.id]<g0)return {en:te,gn:mejoras[f.id],mv:"up"};
+  const surv=[...(modGrades[te]||[])].sort((a,b)=>a-b);
+  if(surv.includes(g0))return {en:te,gn:g0,mv:"hold"};
+  if(rules.sup){const lo=surv.filter(g=>g<=g0);return {en:te,gn:lo.length?Math.max(...lo):Math.min(...surv),mv:"move"};}
+  return {en:te,gn:g0,mv:"hold"};
+}
+function computeA(){
+  FUNCS.forEach(f=>{
+    if(f.e==="DIRECTIVO"&&f.g===2){f.en="ALCALDE";f.gn=2;f.gf=2;f.mv="auth";f.locked=true;f.asc=false;return;}
+    const base=baseTarget(f);
+    if(overrides[f.id]){const o=overrides[f.id];f.en=o.en;f.gn=o.gn;f.manual=true;
+      f.mv = (o.en!==base.en)?"ae":(o.gn<f.g?"up":(o.en===f.e?"hold":"re"));}
+    else{f.en=base.en;f.gn=base.gn;f.mv=base.mv;f.manual=false;}
+    f.gf=f.gn;f.asc=false;
+  });
+}
+/* ===== b) CONTRATA ===== */
+function computeB(){
+  const occA={};FUNCS.forEach(f=>occA[f.en+"|"+f.gn]=(occA[f.en+"|"+f.gn]||0)+1);
+  const vacA={};plant.forEach(m=>vacA[m.e+"|"+m.g]=m.c-(occA[m.e+"|"+m.g]||0));
+  const cutoff=params.refYear-params.minY;
+  const _encD=params.encDate?new Date(params.encDate):new Date((params.refYear||2027)+"-01-01");
+  const _thr=new Date(_encD);_thr.setFullYear(_thr.getFullYear()-(params.minY||5));
+  CONTRATA.forEach(r=>{r.eg=(r.g36!=null&&r.g36!=="")?+r.g36:r.g;r.sup=!(modGrades[r.e]||new Set()).has(r.eg);const lok=!rules.lista||(r.l===1||r.l===2);
+    const antig = r.sd ? (new Date(r.sd) <= _thr) : (r.sy!=null && r.sy<=cutoff);
+    r.elig=lok&&antig;});
+  const encB={};
+  if(rules.asimTodo){
+    CONTRATA.forEach(r=>{
+      let g=r.eg;
+      if(!(modGrades[r.e]||new Set()).has(g)){const surv=[...(modGrades[r.e]||[])];g=surv.length?Math.max(...surv):r.g;}
+      r.st="Encasilla (b)";r.gb=g;r.elig=true;encB[r.e+"|"+g]=(encB[r.e+"|"+g]||0)+1;
+    });
+  }else if(rules.etapaB){
+    const slots={};CONTRATA.forEach(r=>{(slots[r.e+"|"+r.eg]=slots[r.e+"|"+r.eg]||[]).push(r)});
+    Object.keys(slots).forEach(k=>{const [e,g]=k.split("|");const gi=+g;
+      const cupo=(modGrades[e]||new Set()).has(gi)?Math.max(0,vacA[k]||0):0;
+      const el=slots[k].filter(r=>r.elig&&!r.sup).sort((a,b)=>(b.p-a.p)||((a.sy||9999)-(b.sy||9999)));
+      let as=0;el.forEach(r=>{if(as<cupo){r.st="Encasilla (b)";r.gb=gi;as++;}else{r.st="Sin cupo en grado";r.gb=null;}});
+      encB[k]=as;
+      slots[k].forEach(r=>{if(r.sup)r.st="Grado suprimido (sin calce)";else if(!r.elig)r.st="No elegible";else if(!r.st)r.st="Sin cupo en grado";});
+    });
+  }else CONTRATA.forEach(r=>{r.st="—";r.gb=null;});
+  const vacB={};plant.forEach(m=>{const k=m.e+"|"+m.g;vacB[k]=Math.max(0,(vacA[k]||0)-(encB[k]||0))});
+  let _sob=0;Object.keys(encB).forEach(k=>{const c=(plant.find(m=>m.e+"|"+m.g===k)||{}).c||0;const oa=(occA[k]||0);_sob+=Math.max(0,oa+encB[k]-c)});window._sobreCupoB=_sob;
+  window._vacA=vacA;window._encB=encB;window._vacB=vacB;
+}
+/* ===== c) ASCENSO ===== */
+function meritoSort(a,b){const lr=x=>x.l===1?1:(x.l===2?2:3);const ac=x=>(x.ac!=null?x.ac:(x.sy!=null?x.sy:9999));return ((a.mv==="ae"?1:0)-(b.mv==="ae"?1:0))||(lr(a)-lr(b))||(b.p-a.p)||(ac(a)-ac(b))||((a.sy||9999)-(b.sy||9999));}
+function pathClear(E,G,from){for(let g=G+1;g<from;g++){const m=plant.find(x=>x.e===E&&x.g===g);if(m&&m.c>0&&(m.rq||0)>=m.c)return false;}return true;}
+function computeC(){
+  const vac={};Object.assign(vac,window._vacB);
+  const asc=[];
+  if(rules.etapaC){
+    estList().forEach(E=>{
+      const grades=[...modGrades[E]].sort((a,b)=>a-b);
+      let guard=0;let changed=true;
+      while(changed && guard++<200){
+        changed=false;
+        for(const G of grades){
+          const k=E+"|"+G;
+          while((vac[k]||0) > rqOf(E,G)){
+            // ascenso conforme al escalafón de mérito: se provee desde el grado inmediatamente
+            // inferior que tenga candidatos (no desde grados lejanos), sin cruzar barreras de requisitos.
+            const pool=FUNCS.filter(f=>!f.locked&&!f.asc&&f.en===E&&f.gf>G&&pathClear(E,G,f.gf));
+            if(!pool.length)break;
+            const nearest=Math.min(...pool.map(f=>f.gf));
+            const cand=pool.filter(f=>f.gf===nearest).sort(meritoSort);
+            const w=cand[0];const from=w.gf;w.gf=G;w.asc=true;
+            vac[k]--;const _cf=(plant.find(x=>x.e===E&&x.g===from)||{c:0}).c;vac[E+"|"+from]=Math.min(_cf,(vac[E+"|"+from]||0)+1);
+            asc.push({id:w.id,from:from,to:G});changed=true;
+          }
+        }
+      }
+    });
+  }
+  window._vacC=vac;window._asc=asc;
+}
+function recompute(){rebuildPlant();computeA();computeB();computeC();renderAll();}
+
+/* ===== TOTALES ===== */
+function tallies(){
+  const encA=FUNCS.length-0;const encB=Object.values(window._encB||{}).reduce((s,v)=>s+v,0);
+  const conc=Object.values(window._vacC||{}).reduce((s,v)=>s+Math.max(0,v),0);
+  const asc=(window._asc||[]).length;
+  const mvc={auth:0,up:0,ae:0,hold:0,re:0,move:0};FUNCS.forEach(f=>mvc[f.mv]++);
+  const cst={"Encasilla (b)":0,"Sin cupo en grado":0,"Grado suprimido (sin calce)":0,"No elegible":0};CONTRATA.forEach(r=>{if(cst[r.st]!=null)cst[r.st]++});
+  const cap=plant.reduce((s,m)=>s+m.c,0);
+  return {encA,encB,conc,asc,mvc,cst,cap};
+}
+
+/* ===== EDITOR ===== */
+function renderEditor(){
+  const ed=document.getElementById("editor");ed.innerHTML="";
+  // el editor opera SIEMPRE sobre la planta real (fuente), no sobre el mapa derivado (que puede descontar asistente social al desfusionar)
+  const capMap={};const eOrder=[];
+  plant.forEach(m=>{capMap[m.e+"|"+m.g]=m.c;if(!eOrder.includes(m.e))eOrder.push(m.e);});
+  eOrder.sort((a,b)=>{const ia=EST_ORDER.indexOf(a),ib=EST_ORDER.indexOf(b);return (ia<0?99:ia)-(ib<0?99:ib);});
+  eOrder.forEach(E=>{
+    const grades=plant.filter(m=>m.e===E).map(m=>m.g).sort((a,b)=>a-b);
+    const tot=grades.reduce((s,g)=>s+(capMap[E+"|"+g]||0),0);
+    const custom=!EST_ORDER.includes(E);
+    const div=document.createElement("div");div.className="ed-est";
+    div.innerHTML=`<div class="ed-head">
+        <div class="nm">${custom?`<input class="inp estname" data-e="${E}" value="${EST_LABEL(E)}" style="font-family:Archivo;font-weight:700;padding:4px 8px">`:EST_LABEL(E)}</div>
+        <div class="tot">${grades.length} grados · <b>${tot}</b> cargos ${custom?`<button class="mini-btn rmest" data-e="${E}" style="margin-left:8px">Eliminar estamento</button>`:''}</div></div>
+      <div class="ed-rows">${grades.map(g=>`
+        <div class="ed-g">
+          <span class="gl">G ${g}.º</span>
+          <input type="number" min="0" class="cap" data-e="${E}" data-g="${g}" value="${capMap[E+'|'+g]}">
+          <label class="rq-lab" title="N.º de cargos de este grado con requisitos específicos (van a concurso, excluidos del ascenso)"><input type="number" min="0" max="${capMap[E+'|'+g]}" class="rq" data-e="${E}" data-g="${g}" value="${rqOf(E,g)||''}" placeholder="0" style="width:38px"> conc.</label>
+          <button class="rm" data-e="${E}" data-g="${g}" title="Quitar grado">✕</button>
+        </div>`).join("")}</div>
+      <div class="ed-add">
+        <span class="ed-note">Agregar grado:</span>
+        <input type="number" class="ng" data-e="${E}" placeholder="grado" min="1">
+        <input type="number" class="ngc" data-e="${E}" placeholder="cargos" min="1" value="1">
+        <button class="mini-btn addg" data-e="${E}">+ Grado</button>
+      </div>`;
+    ed.appendChild(div);
+  });
+  // wire
+  ed.querySelectorAll(".cap").forEach(i=>i.onchange=()=>{const m=plant.find(x=>x.e===i.dataset.e&&x.g===+i.dataset.g);if(m){m.c=Math.max(0,parseInt(i.value)||0);recompute();}});
+  ed.querySelectorAll(".rq").forEach(c=>c.onchange=()=>{const m=plant.find(x=>x.e===c.dataset.e&&x.g===+c.dataset.g);if(m){m.rq=Math.max(0,Math.min(m.c,parseInt(c.value)||0));recompute();}});
+  ed.querySelectorAll(".rm").forEach(b=>b.onclick=()=>{plant=plant.filter(x=>!(x.e===b.dataset.e&&x.g===+b.dataset.g));recompute();});
+  ed.querySelectorAll(".addg").forEach(b=>b.onclick=()=>{const e=b.dataset.e;const row=b.closest(".ed-add");const g=parseInt(row.querySelector(".ng").value);const c=parseInt(row.querySelector(".ngc").value)||1;
+    if(!g||plant.find(x=>x.e===e&&x.g===g))return;plant.push({e,g,c,rq:0});recompute();});
+  ed.querySelectorAll(".rmest").forEach(b=>b.onclick=()=>{plant=plant.filter(x=>x.e!==b.dataset.e);delete customLabels[b.dataset.e];recompute();});
+  ed.querySelectorAll(".estname").forEach(i=>i.onchange=()=>{customLabels[i.dataset.e]=i.value.trim()||i.dataset.e;renderAll();});
+  document.getElementById("ed-total").textContent=plant.reduce((s,m)=>s+m.c,0);
+  (document.getElementById("mh-plant")||{}).textContent=plant.reduce((s,m)=>s+m.c,0);
+}
+document.getElementById("add-est").onclick=()=>{let n=1;while(estList().includes("NUEVO_"+n))n++;const key="NUEVO_"+n;customLabels[key]="Nuevo estamento "+n;plant.push({e:key,g:10,c:1,rq:0});recompute();};
+document.getElementById("reset-plant").onclick=()=>{plant=MOD.map(m=>({e:m.e,g:m.g,c:m.c,rq:0}));for(const k in customLabels)delete customLabels[k];recompute();};
+
+/* ===== RESUMEN ===== */
+/* ===== VALIDACIÓN NORMATIVA ===== */
+function renderValida(){
+  const box=document.getElementById("valida");if(!box)return;
+  const checks=[];
+  const ok=(t,d)=>checks.push({s:"ok",t,d});
+  const warn=(t,d)=>checks.push({s:"warn",t,d});
+  const bad=(t,d)=>checks.push({s:"bad",t,d});
+
+  // Orden de prelación a) -> b) -> c)
+  ok("Orden de prelación a) → b) → c)","La contrata (b) se ubica solo en vacantes remanentes tras la planta titular (a); ascenso y concurso (c) operan sobre lo que resta. Art. 49 ter Ley 18.695.");
+
+  // No menoscabo (etapa a)
+  const men=FUNCS.filter(f=>!f.locked&&f.gn>f.g);
+  if(!men.length) ok("Sin menoscabo de grado","Ningún titular se encasilla en un grado inferior al vigente. Art. 49 ter (inamovilidad y no disminución de grado/remuneraciones).");
+  else bad(`Menoscabo de grado: ${men.length} caso(s)`, men.slice(0,5).map(f=>`${f.n} (${EST_LABEL(f.e)} ${f.g}º→${f.gn}º)`).join("; ")+". Debe corregirse: la ley prohíbe disminución de grado.");
+
+  // Cabida de titulares por grado (etapa a no puede exceder cupos)
+  const occA={};FUNCS.forEach(f=>occA[f.en+"|"+f.gn]=(occA[f.en+"|"+f.gn]||0)+1);
+  const def=[];plant.forEach(m=>{const o=occA[m.e+"|"+m.g]||0;if(o>m.c)def.push({g:EST_LABEL(m.e)+" "+m.g+"º",falta:o-m.c,cupo:m.c,tit:o});});
+  if(!def.length) ok("Cabida de titulares por grado","Cada grado subsistente tiene cargos suficientes para sus titulares en la etapa a).");
+  else warn(`Déficit de cargos en ${def.length} grado(s)`, def.map(d=>`${d.g}: ${d.tit} titulares y ${d.cupo} cargos (faltan ${d.falta})`).join("; ")+". La etapa a) los acomoda vía ascenso a vacantes superiores, pero conviene revisar si la planta debe crear esos cargos.");
+
+  // Contrata etapa b): solo elegibles, a grado exacto
+  const encB=CONTRATA.filter(r=>r.st==="Encasilla (b)");
+  const badB=encB.filter(r=>!r.elig||r.sup||r.gb!==r.eg).length;
+  if(rules.asimTodo) warn("Asimilación total de contrata activa","Se está encasillando toda la contrata sin exigir antigüedad, Lista ni cupo (escenario de simulación, fuera de la regla del Art. 49 ter b).");
+  else if(!badB) ok("Contrata (b) conforme a requisitos","Encasilla solo contrata en Lista 1/2 con 5 años de servicio, en vacante de su mismo grado. Art. 49 ter b) y Art. 2.º Ley 18.883.");
+  else bad("Contrata (b) con casos no conformes",`${badB} registro(s) fuera de requisitos.`);
+
+  // Resguardo de los titulares actuales (lo único que debe garantizarse)
+  const nTit=FUNCS.length;
+  const placed=FUNCS.filter(f=>modGrades[f.en]&&modGrades[f.en].has(f.gf)).length;
+  if(placed===nTit&&!men.length) ok(`Titulares actuales resguardados (${nTit})`,`Los ${nTit} titulares conservan cargo y grado en la nueva planta. La cantidad de contrata que ingresa por la etapa b) y de cargos a concurso puede variar sin afectar este resguardo.`);
+  else bad("Titulares sin cabida",`${nTit-placed} titular(es) no tienen cargo válido en su grado; debe ajustarse la planta.`);
+
+  // Profesionalización 75%
+  const mod=modByGrade();const vig=VIGENTE_EG;const TIT=new Set(["DIRECTIVO","PROFESIONAL","JEFATURA","TECNICO"]);
+  const gk=new Set([...Object.keys(mod),...Object.keys(vig)]);let cre=0,creT=0;
+  gk.forEach(k=>{const e=k.split("|")[0];const d=Math.max(0,(mod[k]||0)-(vig[k]||0));cre+=d;if(TIT.has(e))creT+=d;});
+  const pct=cre?Math.round(100*creT/cre):0;
+  if(pct>=75) ok(`Profesionalización ${pct}% (mínimo 75%)`,`${creT} de ${cre} cargos creados requieren título. Art. 49 bis N.º 4 Ley 20.922.`);
+  else bad(`Profesionalización ${pct}% — no alcanza el 75%`,`Solo ${creT} de ${cre} cargos creados requieren título. Art. 49 bis N.º 4 Ley 20.922.`);
+
+  // Contrata <= 40% gasto planta
+  const F=Math.pow(1+(reaj.pct||0)/100,Math.max(0,(reaj.year||2026)-2026));
+  let ca=0,cx=0,cbRem=0;FUNCS.forEach(f=>ca+=(f.jrem||remun[f.gf]||0));
+  plant.forEach(m=>cx+=Math.max(0,(window._vacC[m.e+"|"+m.g]||0))*(remun[m.g]||0));
+  CONTRATA.forEach(r=>{if(r.st!=="Encasilla (b)")cbRem+=(remun[r.g]||0);});
+  const gp=(ca+cx)*F, cmax=0.40*gp, crem=cbRem*F;
+  if(crem<=cmax) ok("Contrata ≤ 40% del gasto de planta",`Contrata remanente ${fmtP(crem)} vs tope ${fmtP(cmax)}. Art. 2.º inc. 4 Ley 18.883.`);
+  else warn("Contrata sobre el 40% del gasto de planta",`Remanente ${fmtP(crem)} supera el tope ${fmtP(cmax)}. Art. 2.º Ley 18.883.`);
+
+  const icon={ok:"✓",warn:"!",bad:"✕"};const col={ok:"var(--up)",warn:"#B8860B",bad:"var(--seal)"};
+  const nb=checks.filter(c=>c.s==="bad").length,nw=checks.filter(c=>c.s==="warn").length;
+  const head=nb?`<span style="color:var(--seal)">${nb} incumplimiento(s)</span>`:(nw?`<span style="color:#B8860B">${nw} punto(s) a revisar</span>`:`<span style="color:var(--up)">Cumple todos los criterios</span>`);
+  box.innerHTML=`<div style="font-family:'IBM Plex Mono';font-size:12px;margin-bottom:12px;letter-spacing:.04em">ESTADO: ${head}</div>`+
+    checks.map(c=>`<div style="display:flex;gap:11px;padding:9px 0;border-bottom:1px solid var(--line2)">
+      <span style="flex:none;width:20px;height:20px;border-radius:50%;background:${col[c.s]};color:#fff;font-weight:700;font-size:12px;display:flex;align-items:center;justify-content:center">${icon[c.s]}</span>
+      <div><div style="font-family:Archivo;font-weight:600;font-size:13px">${c.t}</div><div class="count-note" style="font-size:11px;margin-top:2px">${c.d}</div></div></div>`).join("");
+}
+function fmtP(n){return "$"+Math.round(n).toLocaleString("es-CL");}
+
+function renderResumen(){
+  const t=tallies();
+  document.getElementById("kpis").innerHTML=`
+    <div class="kpi a"><div class="lab">Planta modificada</div><div class="val">${t.cap}</div></div>
+    <div class="kpi b"><div class="lab">Planta titular (a)</div><div class="val">${t.encA}</div></div>
+    <div class="kpi"><div class="lab">Contrata (b)</div><div class="val" style="color:#2F7D8C">${t.encB}</div></div>
+    <div class="kpi"><div class="lab">Ascensos (c)</div><div class="val" style="color:#9A7B2E">${t.asc}</div></div>
+    <div class="kpi c"><div class="lab">Concurso público</div><div class="val">${t.conc}</div></div>
+    <div class="kpi c"><div class="lab">Contrata sin calce</div><div class="val" style="color:var(--move)">${t.cst["Grado suprimido (sin calce)"]}</div></div>`;
+  const seg=(c,v)=>v?`<div class="seg ${c}" style="width:${100*v/t.cap}%">${v}</div>`:"";
+  document.getElementById("funnel").innerHTML=
+    `<div class="bar" style="height:34px">${seg("seg-hold",t.encA)}${seg("seg-con",t.encB)}${seg("seg-vac",t.conc)}</div>
+     <div style="display:flex;gap:16px;flex-wrap:wrap;margin-top:12px">
+      <div class="chip c-hold">a) Planta titular · <b style="margin-left:3px">${t.encA}</b></div>
+      <div class="chip c-con">b) Contrata · <b style="margin-left:3px">${t.encB}</b></div>
+      <div class="chip c-asc">c) Ascenso · <b style="margin-left:3px">${t.asc}</b> movimientos</div>
+      <div class="chip c-vac">Concurso público · <b style="margin-left:3px">${t.conc}</b></div>
+      <div class="count-note">Personal encasillado <b>${t.encA+t.encB}</b> de ${t.cap} (${(100*(t.encA+t.encB)/t.cap).toFixed(0)}%)</div></div>`;
+  const items=[["auth","Autoridad",t.mvc.auth],["up","Mejora (Art. 1.º)",t.mvc.up],["ae","Cambio de estamento",t.mvc.ae],["hold","Mantiene grado",t.mvc.hold+t.mvc.re],["move","Reubica",t.mvc.move]];
+  document.getElementById("mov-legend").innerHTML=
+    `<div class="bar" style="height:28px;margin-bottom:12px">`+items.map(([k,,v])=>v?`<div class="seg ${MOV[k].seg}" style="width:${100*v/t.encA}%">${v}</div>`:"").join("")+`</div>`+
+    `<div style="display:flex;gap:16px;flex-wrap:wrap">`+items.filter(x=>x[2]).map(([k,l,v])=>`<div class="chip ${MOV[k].cls}">${l} · <b style="margin-left:2px">${v}</b></div>`).join("")+`</div>`;
+  const cs=t.cst,tot=CONTRATA.length;
+  const ci=[["Encasilla (b)","seg-con","c-con",cs["Encasilla (b)"]],["Sin cupo en grado","seg-vac","c-vac",cs["Sin cupo en grado"]],["Grado suprimido (sin calce)","seg-move","c-move",cs["Grado suprimido (sin calce)"]],["No elegible","seg-hold","c-hold",cs["No elegible"]]];
+  document.getElementById("contrata-sum").innerHTML=
+    `<div class="bar" style="height:28px;margin-bottom:12px">`+ci.map(([l,s,c,v])=>v?`<div class="seg ${s}" style="width:${100*v/tot}%">${v}</div>`:"").join("")+`</div>`+
+    `<div style="display:flex;gap:16px;flex-wrap:wrap">`+ci.map(([l,s,c,v])=>`<div class="chip ${c}">${l} · <b style="margin-left:2px">${v}</b></div>`).join("")+`<div class="count-note">Total contrata: <b>${tot}</b></div></div>`;
+}
+
+/* ===== LADDER ===== */
+function renderLadder(){
+  const L=document.getElementById("ladder");L.innerHTML="";
+  estList().forEach(est=>{
+    const grades=[...modGrades[est]].sort((a,b)=>a-b);
+    let cap=0,pa=0,pb=0,pc=0;grades.forEach(g=>{cap+=modMap[est+"|"+g];
+      pa+=FUNCS.filter(f=>f.en===est&&f.gf===g&&!f.asc).length;pc+=FUNCS.filter(f=>f.en===est&&f.gf===g&&f.asc).length;pb+=window._encB[est+"|"+g]||0;});
+    const open=est==="PROFESIONAL";
+    const block=document.createElement("div");block.className="est-block"+(open?" open":"");
+    block.innerHTML=`<div class="est-head${open?' open':''}">
+      <div class="est-name"><span class="car">▸</span>${EST_LABEL(est)}</div>
+      <div class="est-stat"><span><b>${pa}</b> planta</span><span style="color:#256270"><b>${pb}</b> contrata</span><span style="color:#7A5E23"><b>${pc}</b> ascenso</span><span><b>${cap-pa-pb-pc}</b> concurso</span></div></div>
+      <div class="rungs">${grades.map(g=>rung(est,g)).join("")}</div>`;
+    L.appendChild(block);
+    block.querySelector(".est-head").onclick=()=>{block.classList.toggle("open");block.querySelector(".est-head").classList.toggle("open")};
+  });
+  L.querySelectorAll(".rung-bar").forEach(b=>b.onclick=()=>b.closest(".rung").classList.toggle("expand"));
+}
+function rung(est,g){
+  const cap=modMap[est+"|"+g];
+  const base=FUNCS.filter(f=>f.en===est&&f.gf===g&&!f.asc);
+  const byMv={};base.forEach(f=>byMv[f.mv]=(byMv[f.mv]||0)+1);
+  const asc=FUNCS.filter(f=>f.en===est&&f.gf===g&&f.asc).length;
+  const b=window._encB[est+"|"+g]||0;
+  const filled=base.length+asc+b;const vac=cap-filled;
+  const segs=[["auth",byMv.auth,"seg-auth"],["up",(byMv.up||0)+(byMv.ae||0),"seg-up"],["hold",(byMv.hold||0)+(byMv.re||0),"seg-hold"],["move",byMv.move,"seg-move"],["asc",asc,"seg-asc"],["con",b,"seg-con"],["vac",vac,"seg-vac"]];
+  const bar=segs.map(([k,v,c])=>v>0?`<div class="seg ${c}" style="width:${100*v/cap}%">${v}</div>`:"").join("");
+  const labs=[];if(byMv.up)labs.push(`<span class="chip c-up">${byMv.up} mejora</span>`);if(byMv.ae)labs.push(`<span class="chip c-up">${byMv.ae} cambio estam.</span>`);if(byMv.move)labs.push(`<span class="chip c-move">${byMv.move} reubica</span>`);if(b)labs.push(`<span class="chip c-con">${b} contrata</span>`);if(asc)labs.push(`<span class="chip c-asc">${asc} ascenso</span>`);if(rqOf(est,g))labs.push(`<span class="chip c-vac">req. concurso</span>`);
+  const pf=base.map(f=>`<span class="pers"><span class="pg">${f.g}→${f.gf}</span>${f.n}${f.manual?' ✎':''}</span>`);
+  const pa=FUNCS.filter(f=>f.en===est&&f.gf===g&&f.asc).map(f=>`<span class="pers" style="border-color:#D8C89A"><span class="pg" style="color:#7A5E23">▲${f.gn}→${f.gf}</span>${f.n}</span>`);
+  const pc=CONTRATA.filter(r=>r.st==="Encasilla (b)"&&r.e===est&&r.gb===g).map(r=>`<span class="pers" style="border-color:#9CC7CE"><span class="pg" style="color:#256270">C·${r.g}</span>${r.n}</span>`);
+  const ppl=[...pf,...pa,...pc].join("")||`<span class="count-note">Sin encasillados — ${cap} cargo(s) a concurso.</span>`;
+  const oc=vac<0?` style="outline:2px solid var(--seal);outline-offset:-2px"`:"";
+  return `<div class="rung"${oc}>
+    <div class="rung-g"><div class="gg">${g}</div><div class="gl">grado</div></div>
+    <div class="rung-bar"><div class="bar">${bar}</div><div class="rung-lab">${labs.join("")||'<span class="count-note">clic para ver</span>'}</div></div>
+    <div class="rung-n"><div class="r"><span>cupos</span><b>${cap}</b></div><div class="r"><span>planta</span><b>${base.length}</b></div><div class="r"><span>contrata</span><b style="color:#256270">${b}</b></div><div class="r"><span>ascenso</span><b style="color:#7A5E23">${asc}</b></div><div class="r"><span>concurso</span><b style="color:var(--seal)">${vac}</b></div></div>
+    <div class="rung-people">${ppl}</div></div>`;
+}
+
+/* ===== NÓMINA a) ===== */
+let curRows=[];
+function renderNomina(){
+  const q=(document.getElementById("q").value||"").toLowerCase();
+  const fe=document.getElementById("f-est").value,fm=document.getElementById("f-mov").value;
+  const tb=document.getElementById("tbody");tb.innerHTML="";
+  curRows=FUNCS.filter(f=>(!q||f.n.toLowerCase().includes(q))&&(!fe||f.e===fe)&&(!fm||f.mv===fm))
+    .sort((a,b)=>estList().indexOf(a.en)-estList().indexOf(b.en)||a.gn-b.gn||a.n.localeCompare(b.n));
+  curRows.forEach((f,i)=>{const up=f.gn<f.g||f.mv==="ae";const tr=document.createElement("tr");
+    tr.innerHTML=`<td class="count-note">${i+1}</td><td>${f.n}${f.a?` <span class="mono" style="color:var(--seal);font-size:10px">${f.a.split(' ').slice(0,2).join(' ')}</span>`:""}</td>
+      <td>${DISP[f.e]||f.e}</td><td class="gcell">${f.g}.º</td><td class="arrow">→</td><td>${EST_LABEL(f.en)}</td>
+      <td class="gcell ${up?'gnew-up':''}">${f.gn}.º</td><td><input class="sy-in" data-id="${f.id}" type="number" value="${f.sy!=null?f.sy:''}" placeholder="—" title="Año de ingreso al servicio" style="width:58px"></td><td><input class="ac-in" data-id="${f.id}" type="number" value="${f.ac!=null?f.ac:''}" placeholder="—" title="Año de ingreso al grado actual (antigüedad en el grado, para el ascenso)" style="width:58px"></td><td><span class="chip ${MOV[f.mv].cls}">${MOV[f.mv].t}${f.manual?' ✎':''}</span></td>
+      <td>${f.locked?'<span class="count-note">—</span>':`<button class="mini-btn" data-id="${f.id}">Ajustar</button>`}</td>`;
+    tb.appendChild(tr);});
+  tb.querySelectorAll(".mini-btn").forEach(b=>b.onclick=()=>openOverride(+b.dataset.id));
+  tb.querySelectorAll(".sy-in").forEach(i=>i.onchange=()=>{const f=FUNCS.find(x=>x.id==i.dataset.id);if(f){f.sy=(i.value===""?null:parseInt(i.value));recompute();}});
+  tb.querySelectorAll(".ac-in").forEach(i=>i.onchange=()=>{const f=FUNCS.find(x=>x.id==i.dataset.id);if(f){f.ac=(i.value===""?null:parseInt(i.value));recompute();}});
+  document.getElementById("tcount").textContent=`${curRows.length} de ${FUNCS.length} · ${curRows.filter(f=>f.mv==="ae").length} con cambio de estamento`;
+}
+/* ===== CONTRATA render ===== */
+function renderContrata(){
+  const t=tallies();
+  const ab=document.getElementById("c-asimAviso");
+  if(ab){ if(rules.asimTodo){const s=window._sobreCupoB||0;ab.style.display="block";ab.innerHTML=`<b>Modo activo: asimilación total de la contrata.</b> Las ${CONTRATA.length} personas a contrata se encasillan en la planta en su grado (los grados suprimidos, en el último grado del estamento), sin exigir antigüedad, Lista ni cupo.${s>0?` Esto genera un <b>sobrecupo de ${s} cargo(s)</b> que la planta debería crear para absorberlos sin desplazar los cargos a concurso.`:""}`;}else ab.style.display="none";}
+  document.getElementById("c-kpis").innerHTML=`
+    <div class="kpi"><div class="lab">Contrata total</div><div class="val">${CONTRATA.length}</div></div>
+    <div class="kpi"><div class="lab">Encasilla (b)</div><div class="val" style="color:#2F7D8C">${t.cst["Encasilla (b)"]}</div></div>
+    <div class="kpi c"><div class="lab">Elegible sin cupo</div><div class="val" style="color:var(--seal)">${t.cst["Sin cupo en grado"]}</div></div>
+    <div class="kpi c"><div class="lab">Grado suprimido</div><div class="val" style="color:var(--move)">${t.cst["Grado suprimido (sin calce)"]}</div></div>
+    <div class="kpi"><div class="lab">No elegible</div><div class="val" style="color:var(--hold)">${t.cst["No elegible"]}</div></div>`;
+  const mb=document.getElementById("c-matrix");mb.innerHTML="";
+  estList().forEach(est=>[...modGrades[est]].sort((a,b)=>a-b).forEach(g=>{
+    const k=est+"|"+g;const vac=window._vacA[k]||0;const b=window._encB[k]||0;const resid=(window._vacB[k]||0);
+    const elig=CONTRATA.filter(r=>r.e===est&&r.g===g&&r.elig&&!r.sup).length;
+    if(vac<=0&&b<=0&&elig<=0)return;
+    mb.insertAdjacentHTML("beforeend",`<tr><td>${EST_LABEL(est)}</td><td class="gcell">${g}.º</td><td>${vac}</td><td>${elig}</td><td><b style="color:#256270">${b}</b></td><td><b style="color:${resid>0?'var(--seal)':'var(--hold)'}">${resid}</b></td></tr>`);
+  }));
+  const sup={};CONTRATA.filter(r=>r.sup).forEach(r=>sup[r.e+" "+r.g]=(sup[r.e+" "+r.g]||0)+1);
+  Object.entries(sup).forEach(([k,v])=>{const [e,g]=k.split(" ");mb.insertAdjacentHTML("beforeend",`<tr style="background:var(--move-bg)"><td>${EST_LABEL(e)}</td><td class="gcell">${g}.º</td><td colspan="3" style="color:var(--move)">grado suprimido — sin cargo de igual grado</td><td><b style="color:var(--move)">${v}</b></td></tr>`);});
+  renderCtable();
+}
+function contrataEstOpts(sel){return ["PROFESIONAL","JEFATURA","TECNICO","ADMINISTRATIVO","AUXILIAR"].map(e=>`<option value="${e}"${(sel===e||(e==="TECNICO"&&sel==="ESPECIALIZADO/TECNICO"))?" selected":""}>${EST_LABEL(e)}</option>`).join("");}
+function nextContrataId(){let mx=1000;CONTRATA.forEach(r=>{if(typeof r.id==='number'&&r.id>mx)mx=r.id;});return mx+1;}
+document.getElementById("c-add-toggle").onclick=()=>{const f=document.getElementById("c-add-form");f.style.display=f.style.display==="none"?"flex":"none";};
+document.getElementById("c-add-ok").onclick=()=>{
+  const gv=id=>document.getElementById(id).value;
+  const n=(gv("c-add-n")||"").trim();const cargo=(gv("c-add-cargo")||"").trim();
+  const e=gv("c-add-e");const g=parseInt(gv("c-add-g"));
+  const sy=gv("c-add-sy")===""?null:parseInt(gv("c-add-sy"));
+  const ac=gv("c-add-ac")===""?null:parseInt(gv("c-add-ac"));
+  const l=gv("c-add-l")===""?null:parseInt(gv("c-add-l"));
+  const msg=document.getElementById("c-add-msg");
+  if(e==="DIRECTIVO"){msg.textContent="La contrata no puede ser Directivo.";return;}
+  if(!n){msg.textContent="Indique un nombre.";return;}
+  if(!(g>=1&&g<=20)){msg.textContent="Indique un grado válido (1-20).";return;}
+  CONTRATA.push({id:nextContrataId(),n,cargo,e,g,l,p:null,sy,ac,dir:"",dep:""});
+  ["c-add-n","c-add-cargo","c-add-g","c-add-sy","c-add-ac"].forEach(id=>document.getElementById(id).value="");
+  document.getElementById("c-add-l").value="";
+  msg.textContent="Contrata agregada.";recompute();
+};
+function renderCtable(){
+  const q=(document.getElementById("cq").value||"").toLowerCase();const fe=document.getElementById("cf-est").value,fs=document.getElementById("cf-est-status").value;
+  const tb=document.getElementById("ctbody");tb.innerHTML="";
+  const rows=CONTRATA.filter(r=>(!q||r.n.toLowerCase().includes(q))&&(!fe||r.e===fe)&&(!fs||r.st===fs)).sort((a,b)=>EST_ORDER.indexOf(a.e)-EST_ORDER.indexOf(b.e)||a.g-b.g||b.p-a.p);
+  rows.forEach((r,i)=>tb.insertAdjacentHTML("beforeend",`<tr><td class="count-note">${i+1}</td><td><input class="cn-in" data-id="${r.id}" value="${(r.n||'').replace(/"/g,'&quot;')}" style="width:150px"></td><td><input class="ccg-in" data-id="${r.id}" value="${(r.cargo||'').replace(/"/g,'&quot;')}" placeholder="—" style="width:130px"></td><td><select class="ce-in" data-id="${r.id}" style="width:112px">${contrataEstOpts(r.e)}</select></td><td><input class="cg-in" data-id="${r.id}" type="number" min="1" max="20" value="${r.g}" style="width:52px"></td><td><input class="g36-in" data-id="${r.id}" type="number" min="1" max="20" value="${r.g36!=null&&r.g36!==''?r.g36:''}" placeholder="—" title="Grado previo si tuvo mejora en los últimos 36 meses (Art. 49 ter b): encasilla en ese grado" style="width:46px"></td><td><select class="cl-in" data-id="${r.id}" style="width:64px"><option value=""${r.l==null?" selected":""}>—</option><option value="1"${r.l===1?" selected":""}>L1</option><option value="2"${r.l===2?" selected":""}>L2</option><option value="3"${r.l===3?" selected":""}>L3</option><option value="4"${r.l===4?" selected":""}>L4</option></select></td><td><input class="csy-in" data-id="${r.id}" type="number" value="${r.sy!=null?r.sy:''}" placeholder="—" title="Año de ingreso (define los 5 años de la etapa b)" style="width:58px"></td><td><input class="cac-in" data-id="${r.id}" type="number" value="${r.ac!=null?r.ac:''}" placeholder="—" title="Año en el cargo/grado" style="width:58px"></td><td><span class="chip ${CST[r.st]||'c-hold'}">${r.st}${r.st==="Encasilla (b)"&&r.gb!=null?` → ${r.gb}.º`:''}</span></td><td><button class="cdel btn ghost" data-id="${r.id}" title="Eliminar contrata" style="padding:2px 9px;font-size:14px">×</button></td></tr>`));
+  tb.querySelectorAll(".cn-in").forEach(inp=>inp.oninput=()=>{const r=CONTRATA.find(x=>x.id==inp.dataset.id);if(r)r.n=inp.value;});
+  tb.querySelectorAll(".ccg-in").forEach(inp=>inp.oninput=()=>{const r=CONTRATA.find(x=>x.id==inp.dataset.id);if(r)r.cargo=inp.value;});
+  tb.querySelectorAll(".ce-in").forEach(inp=>inp.onchange=()=>{const r=CONTRATA.find(x=>x.id==inp.dataset.id);if(r){r.e=inp.value;recompute();}});
+  tb.querySelectorAll(".cg-in").forEach(inp=>inp.onchange=()=>{const r=CONTRATA.find(x=>x.id==inp.dataset.id);if(r){const v=parseInt(inp.value);if(v>=1&&v<=20){r.g=v;recompute();}}});
+  tb.querySelectorAll(".cdel").forEach(btn=>btn.onclick=()=>{const idx=CONTRATA.findIndex(x=>x.id==btn.dataset.id);if(idx>=0){CONTRATA.splice(idx,1);recompute();}});
+  tb.querySelectorAll(".cl-in").forEach(inp=>inp.onchange=()=>{const r=CONTRATA.find(x=>x.id==inp.dataset.id);if(r){r.l=(inp.value===""?null:parseInt(inp.value));recompute();}});
+  tb.querySelectorAll(".csy-in").forEach(inp=>inp.onchange=()=>{const r=CONTRATA.find(x=>x.id==inp.dataset.id);if(r){r.sy=(inp.value===""?null:parseInt(inp.value));r.sd=null;recompute();}});
+  tb.querySelectorAll(".cac-in").forEach(inp=>inp.onchange=()=>{const r=CONTRATA.find(x=>x.id==inp.dataset.id);if(r){r.ac=(inp.value===""?null:parseInt(inp.value));recompute();}});
+  tb.querySelectorAll(".g36-in").forEach(inp=>inp.onchange=()=>{const id=+inp.dataset.id;const r=CONTRATA.find(x=>x.id===id);const v=inp.value.trim();r.g36=(v===""?null:parseInt(v));recompute();});
+  document.getElementById("ctcount").textContent=`${rows.length} de ${CONTRATA.length} contrata`;
+}
+/* ===== ASCENSO / CONCURSO render ===== */
+function renderAscenso(){
+  const t=tallies();const asc=window._asc||[];
+  document.getElementById("asc-kpis").innerHTML=`
+    <div class="kpi"><div class="lab">Ascensos totales</div><div class="val" style="color:#9A7B2E">${asc.length}</div></div>
+    <div class="kpi c"><div class="lab">Cargos a concurso</div><div class="val">${t.conc}</div></div>
+    <div class="kpi a"><div class="lab">Planta que asciende</div><div class="val" style="color:var(--navy)">${FUNCS.filter(f=>f.asc).length}</div></div>`;
+  const fe=document.getElementById("af-est").value;
+  const tb=document.getElementById("asc-body");tb.innerHTML="";
+  const rows=FUNCS.filter(f=>f.asc&&(!fe||f.en===fe)).sort((a,b)=>estList().indexOf(a.en)-estList().indexOf(b.en)||a.gf-b.gf||meritoSort(a,b));
+  rows.forEach((f,i)=>tb.insertAdjacentHTML("beforeend",`<tr><td class="count-note">${i+1}</td><td>${f.n}</td><td>${EST_LABEL(f.en)}</td><td class="gcell">${f.gn}.º</td><td class="arrow">▲</td><td class="gcell gnew-up">${f.gf}.º</td><td class="mono">L${f.l||'—'} · ${f.p||0}</td></tr>`));
+  if(!rows.length)tb.innerHTML=`<tr><td colspan="7" class="count-note" style="padding:16px">Sin ascensos con los parámetros actuales.</td></tr>`;
+  
+  // concurso final
+  const cc=[];estList().forEach(est=>[...modGrades[est]].sort((a,b)=>a-b).forEach(g=>{const v=window._vacC[est+"|"+g]||0;if(v>0)cc.push({est,g,v,rq:rqOf(est,g)})}));
+  document.getElementById("cc-grid").innerHTML=cc.map(r=>`<div class="cc"><div class="e">${EST_LABEL(r.est)}${r.rq?' · '+r.rq+' con requisitos':''}</div><div class="g">Grado ${r.g}.º</div><div class="v"><b>${r.v}</b> cargo(s) a concurso</div></div>`).join("")||`<div class="count-note">Sin cargos a concurso.</div>`;
+}
+/* ===== CONSOLIDADO ===== */
+function buildConsolidado(){
+  const rows=[];
+  FUNCS.forEach(f=>{if(f.locked){rows.push({est:f.en,g:f.gf,n:f.n,org:"a",via:"Autoridad (elección popular)"});return;}
+    const org=f.asc?"c":(f.mv==="ae"?"ae":"a");
+    let via;
+    if(f.asc)via=(f.mv==="ae")?`Cambio de estamento + ascenso ${f.gn}.º→${f.gf}.º`:`Ascenso ${f.gn}.º→${f.gf}.º`;
+    else if(f.mv==="ae")via=`Cambio de estamento (facultad) · grado ${f.gf}.º`;
+    else via=(f.gn<f.g?`Encasillamiento a) · mejora ${f.g}.º→${f.gn}.º`:`Encasillamiento a) · mantiene ${f.gn}.º`);
+    rows.push({est:f.en,g:f.gf,n:f.n,org,via});});
+  CONTRATA.filter(r=>r.st==="Encasilla (b)").forEach(r=>rows.push({est:r.e,g:r.gb,n:r.n,org:"b",via:"Encasillamiento b) · contrata"}));
+  // concurso
+  estList().forEach(est=>[...modGrades[est]].sort((a,b)=>a-b).forEach(g=>{const v=window._vacC[est+"|"+g]||0;for(let i=0;i<v;i++)rows.push({est,g,n:"— vacante —",org:"x",via:rqOf(est,g)?"Concurso público (req. específicos)":"Concurso público"});}));
+  window._con=rows;return rows;
+}
+const ORG={a:["Planta titular (a)","org-a"],ae:["Cambio estamento (a)","org-ae"],b:["Contrata (b)","org-b"],c:["Ascenso (c)","org-c"],x:["Concurso","org-x"]};
+function renderConsolidado(){
+  const rows=buildConsolidado();const t=tallies();
+  const cnt={a:0,ae:0,b:0,c:0,x:0};rows.forEach(r=>cnt[r.org]++);
+  document.getElementById("con-kpis").innerHTML=`
+    <div class="kpi a"><div class="lab">Cargos totales</div><div class="val">${rows.length}</div></div>
+    <div class="kpi b"><div class="lab">Planta (a)</div><div class="val">${cnt.a}</div></div>
+    <div class="kpi"><div class="lab">Cambio estam.</div><div class="val" style="color:#6B3E7A">${cnt.ae}</div></div>
+    <div class="kpi"><div class="lab">Contrata (b)</div><div class="val" style="color:#2F7D8C">${cnt.b}</div></div>
+    <div class="kpi"><div class="lab">Ascenso (c)</div><div class="val" style="color:#9A7B2E">${cnt.c}</div></div>
+    <div class="kpi c"><div class="lab">Concurso</div><div class="val">${cnt.x}</div></div>`;
+  renderCtableFinal();
+}
+function renderCtableFinal(){
+  const rows=window._con||[];
+  const q=(document.getElementById("conq").value||"").toLowerCase();const fe=document.getElementById("conf-est").value,fo=document.getElementById("conf-org").value;
+  const flt=rows.filter(r=>(!q||r.n.toLowerCase().includes(q))&&(!fe||r.est===fe)&&(!fo||r.org===fo))
+    .sort((a,b)=>estList().indexOf(a.est)-estList().indexOf(b.est)||a.g-b.g||a.n.localeCompare(b.n));
+  const tb=document.getElementById("con-body");tb.innerHTML="";
+  flt.forEach((r,i)=>tb.insertAdjacentHTML("beforeend",`<tr><td class="count-note">${i+1}</td><td>${EST_LABEL(r.est)}</td><td class="gcell">${r.g}.º</td><td${r.org==="x"?' class="count-note"':''}>${r.n}</td><td><span class="org ${ORG[r.org][1]}">${ORG[r.org][0]}</span></td><td style="font-size:12px;color:var(--ink2)">${r.via}</td></tr>`));
+  document.getElementById("concount").textContent=`${flt.length} de ${rows.length} cargos`;
+}
+
+/* ===== OVERRIDE / FACULTAD ===== */
+let ovId=null;
+function currentVac(){const occ={};FUNCS.forEach(f=>occ[f.en+"|"+f.gn]=(occ[f.en+"|"+f.gn]||0)+1);const v={};plant.forEach(m=>v[m.e+"|"+m.g]=m.c-(occ[m.e+"|"+m.g]||0));return v;}
+function openOverride(id){const f=FUNCS.find(x=>x.id===id);if(f.locked)return;ovId=id;
+  document.getElementById("ov-name").textContent=f.n;document.getElementById("ov-sub").textContent=`${DISP[f.e]||f.e} · grado vigente ${f.g}.º`;
+  const base=baseTarget(f);const vac=currentVac();
+  // estamentos destino: tienen el grado del funcionario y vacante (>0), + su estamento base
+  const est=document.getElementById("ov-est");est.innerHTML="";
+  const dests=estList().filter(E=>E!=="ALCALDE"&&(modGrades[E]||new Set()).has(f.g)&&(E===base.en|| (vac[E+"|"+f.g]||0)>0));
+  if(!dests.includes(base.en))dests.unshift(base.en);
+  dests.forEach(E=>{const o=document.createElement("option");o.value=E;o.textContent=EST_LABEL(E)+(E!==base.en?` · vac. G${f.g}: ${vac[E+"|"+f.g]||0}`:" (actual)");o.selected=(f.en===E);est.appendChild(o)});
+  fillGrades(f,base);
+  est.onchange=()=>fillGrades(f,base);
+  document.getElementById("ov").classList.add("on");
+}
+function fillGrades(f,base){
+  const E=document.getElementById("ov-est").value;const sel=document.getElementById("ov-grade");sel.innerHTML="";
+  const changed=E!==base.en;
+  let opts;
+  if(changed){opts=[f.g];document.getElementById("ov-note").innerHTML="<b>Cambio de estamento en igual grado — sin mejora en esta etapa.</b> El funcionario ingresa al nuevo estamento y grado en el <b>último lugar del escalafón de mérito</b>. Facultad del Alcalde (Art. 49 ter, letra a, párr. 2.º): requiere vacante del mismo grado, que el funcionario lleve ≥3 años en esas funciones y su aceptación escrita.";}
+  else{opts=[...(modGrades[E]||[])].sort((a,b)=>a-b).filter(g=>g<=f.g);document.getElementById("ov-note").textContent="Sin menoscabo: sólo grados iguales o superiores al vigente que subsistan en el estamento.";}
+  opts.forEach(g=>{const o=document.createElement("option");o.value=g;o.textContent=`Grado ${g}.º`+(changed?" · mismo grado (sin mejora)":(g<f.g?" (mejora)":g===f.g?" (mantiene)":""));o.selected=(g===f.gn);sel.appendChild(o)});
+}
+document.getElementById("ov-save").onclick=()=>{const f=FUNCS.find(x=>x.id===ovId);const en=document.getElementById("ov-est").value;const gn=+document.getElementById("ov-grade").value;const base=baseTarget(f);
+  if(en===base.en&&gn===base.gn)delete overrides[ovId];else overrides[ovId]={en,gn};closeOv();recompute();};
+document.getElementById("ov-reset").onclick=()=>{delete overrides[ovId];closeOv();recompute()};
+document.getElementById("ov-cancel").onclick=closeOv;
+document.getElementById("ov").onclick=e=>{if(e.target.id==="ov")closeOv()};
+function closeOv(){document.getElementById("ov").classList.remove("on")}
+
+/* ===== COSTO ===== */
+function buildRemun(){const gs=[...new Set(plant.map(m=>m.g))].sort((a,b)=>a-b);
+  document.getElementById("remun-body").innerHTML=gs.map(g=>`<tr><td class="mono" style="color:var(--ink2)">Grado ${g}.º</td><td><input data-g="${g}" placeholder="$ mensual" inputmode="numeric" value="${remun[g]||''}"></td></tr>`).join("");
+  document.querySelectorAll(".remun input").forEach(i=>i.oninput=()=>{remun[i.dataset.g]=parseInt(i.value.replace(/\D/g,''))||0;renderCost()});}
+function renderCost(){
+  const ck=document.getElementById("cost-kpis"),cn=document.getElementById("cost-note");cn.style.display="none";
+  const F=Math.pow(1+(reaj.pct||0)/100,Math.max(0,(reaj.year||2026)-2026));
+  let ca=0,cb=0,cx=0;FUNCS.forEach(f=>ca+=(f.jrem||remun[f.gf]||0));
+  CONTRATA.forEach(r=>{if(r.st==="Encasilla (b)")cb+=remun[r.gb]||0});
+  plant.forEach(m=>cx+=Math.max(0,window._vacC[m.e+"|"+m.g]||0)*(remun[m.g]||0));
+  ca*=F;cb*=F;cx*=F;
+  const gastoPlanta=ca+cx;                 // todos los cargos de planta (encasillados + concurso)
+  const contrataMax=0.40*gastoPlanta;      // Art. 2° inc.4 Ley 18.883
+  const honorMax=0.10*gastoPlanta;         // Art. 13 inc.1 Ley 19.280
+  const fmt=n=>"$"+Math.round(n).toLocaleString("es-CL");const A=n=>fmt(n*12);
+  const yl=(reaj.year>2026)?` · ${reaj.year} (+${reaj.pct}%/año)`:" · 2026";
+  ck.innerHTML=`<div class="kpi b"><div class="lab">Planta a+c /mes${yl}</div><div class="val" style="font-size:20px;color:var(--up)">${fmt(ca)}</div><div class="delta" style="color:var(--hold)">${A(ca)} anual</div></div>
+    <div class="kpi"><div class="lab">Contrata b /mes</div><div class="val" style="font-size:20px;color:#2F7D8C">${fmt(cb)}</div><div class="delta" style="color:var(--hold)">${A(cb)} anual</div></div>
+    <div class="kpi c"><div class="lab">Concurso /mes</div><div class="val" style="font-size:20px;color:var(--seal)">${fmt(cx)}</div><div class="delta" style="color:var(--hold)">${A(cx)} anual</div></div>
+    <div class="kpi a"><div class="lab">Planta completa /mes</div><div class="val" style="font-size:20px;color:var(--navy)">${fmt(ca+cb+cx)}</div><div class="delta" style="color:var(--hold)">${A(ca+cb+cx)} anual</div></div>`;
+  const cl=document.getElementById("cost-legal");if(cl)cl.innerHTML=`
+    <div class="kpi c"><div class="lab">Contrata · máximo legal (40% planta)</div><div class="val" style="font-size:19px;color:var(--navy)">${fmt(contrataMax)}</div><div class="delta" style="color:var(--hold)">${A(contrataMax)} anual · Art. 2° Ley 18.883</div></div>
+    <div class="kpi c"><div class="lab">Honorarios · máximo (10% planta · 21.03)</div><div class="val" style="font-size:19px;color:var(--navy)">${fmt(honorMax)}</div><div class="delta" style="color:var(--hold)">${A(honorMax)} anual · Art. 13 Ley 19.280</div></div>`;
+  // gasto de personal a contrata: existente vs remanente (baja al incorporarse a la planta)
+  let gExist=0,gRem=0,nExist=CONTRATA.length,nRem=0;
+  CONTRATA.forEach(r=>{const v=remun[r.g]||0;gExist+=v;if(r.st!=="Encasilla (b)"){gRem+=v;nRem++;}});
+  gExist*=F;gRem*=F;const gIncorp=gExist-gRem;const nIncorp=nExist-nRem;
+  let gAbs=0,nAbs=0;try{(window._sug?window._sug.assigns:[]).forEach(a=>{if(a.grado!=null){gAbs+=(remun[a.r.g]||0);nAbs++;}});}catch(e){}
+  gAbs*=F;const gRemFinal=Math.max(0,gRem-gAbs);
+  const pctRem=gastoPlanta>0?(100*gRem/gastoPlanta):0;const excede=gRem>contrataMax;
+  const cc=document.getElementById("cost-contrata");if(cc)cc.innerHTML=`
+    <div class="kpi"><div class="lab">Contrata existente /mes</div><div class="val" style="font-size:19px;color:#2F7D8C">${fmt(gExist)}</div><div class="delta" style="color:var(--hold)">${nExist} personas · ${A(gExist)} anual</div></div>
+    <div class="kpi b"><div class="lab">Se incorpora a la planta</div><div class="val" style="font-size:19px;color:var(--up)">−${fmt(gIncorp)}</div><div class="delta" style="color:var(--hold)">${nIncorp} personas menos a contrata</div></div>
+    <div class="kpi ${excede?'c':''}"><div class="lab">Contrata remanente /mes</div><div class="val" style="font-size:19px;color:${excede?'var(--seal)':'var(--navy)'}">${fmt(gRem)}</div><div class="delta" style="color:${excede?'var(--seal)':'var(--hold)'}">${nRem} personas · ${pctRem.toFixed(0)}% de la planta ${excede?'— excede el 40%':'(tope 40%)'}</div></div>
+    <div class="kpi b"><div class="lab">Si el concurso absorbe la contrata que calza</div><div class="val" style="font-size:19px;color:var(--up)">−${fmt(gAbs)}</div><div class="delta" style="color:var(--hold)">${nAbs} personas · remanente final ${fmt(gRemFinal)}</div></div>`;
+}
+/* ===== CSV ===== */
+function toCSV(h,rows){return [h,...rows].map(r=>r.map(c=>`"${(""+c).replace(/"/g,'""')}"`).join(";")).join("\n");}
+function csvA(){return toCSV(["N","Funcionario","EstamVigente","GradoAct","EstamModif","GradoNuevo","Movimiento","CargoArt1"],FUNCS.slice().sort((a,b)=>estList().indexOf(a.en)-estList().indexOf(b.en)||a.gn-b.gn).map((f,i)=>[i+1,f.n,DISP[f.e]||f.e,f.g,EST_LABEL(f.en),f.gn,MOV[f.mv].t,f.a||""]));}
+function csvC(){return toCSV(["N","Funcionario","Estamento","GradoAsim","Lista","Antig","Estado","GradoEncas"],CONTRATA.slice().sort((a,b)=>EST_ORDER.indexOf(a.e)-EST_ORDER.indexOf(b.e)||a.g-b.g).map((r,i)=>[i+1,r.n,EST_LABEL(r.e),r.g,r.l||"",r.sy||"",r.st,r.gb!=null?r.gb:""]));}
+function csvAsc(){return toCSV(["N","Funcionario","Estamento","GradoOrigen","GradoAscenso","Lista","Puntos"],FUNCS.filter(f=>f.asc).sort((a,b)=>estList().indexOf(a.en)-estList().indexOf(b.en)||a.gf-b.gf).map((f,i)=>[i+1,f.n,EST_LABEL(f.en),f.gn,f.gf,f.l||"",f.p||0]));}
+function csvF(){return toCSV(["N","Estamento","Grado","Ocupante","Via"],(window._con||[]).slice().sort((a,b)=>estList().indexOf(a.est)-estList().indexOf(b.est)||a.g-b.g).map((r,i)=>[i+1,EST_LABEL(r.est),r.g,r.n,r.via]));}
+function dl(name,txt){const bl=new Blob(["\ufeff"+txt],{type:"text/csv"});const a=document.createElement("a");a.href=URL.createObjectURL(bl);a.download=name;a.click()}
+function cp(txt,btn){navigator.clipboard.writeText(txt).then(()=>{const o=btn.textContent;btn.textContent="Copiado ✓";setTimeout(()=>btn.textContent=o,1400)})}
+document.getElementById("copy-csv").onclick=e=>cp(csvA(),e.target);document.getElementById("dl-csv").onclick=()=>dl("planta_a.csv",csvA());
+document.getElementById("copy-ccsv").onclick=e=>cp(csvC(),e.target);document.getElementById("dl-ccsv").onclick=()=>dl("contrata_b.csv",csvC());
+document.getElementById("copy-acsv").onclick=e=>cp(csvAsc(),e.target);document.getElementById("dl-acsv").onclick=()=>dl("ascensos_c.csv",csvAsc());
+document.getElementById("copy-fcsv").onclick=e=>cp(csvF(),e.target);document.getElementById("dl-fcsv").onclick=()=>dl("consolidado_final.csv",csvF());
+
+/* ===== EVENTS ===== */
+document.getElementById("tabs").onclick=e=>{const t=e.target.closest(".tab");if(!t)return;document.querySelectorAll(".tab").forEach(x=>x.classList.remove("on"));t.classList.add("on");document.querySelectorAll(".view").forEach(v=>v.classList.remove("on"));document.getElementById("v-"+t.dataset.v).classList.add("on");};
+document.getElementById("expand-all").onclick=()=>{const open=[...document.querySelectorAll(".est-block")].some(b=>!b.classList.contains("open"));document.querySelectorAll(".est-block").forEach(b=>{b.classList.toggle("open",open);b.querySelector(".est-head").classList.toggle("open",open)});document.getElementById("expand-all").textContent=open?"Contraer todo":"Desplegar todo"};
+document.querySelectorAll(".tog").forEach(t=>t.onclick=()=>{t.classList.toggle("on");rules[t.dataset.k]=t.classList.contains("on");if(t.dataset.k==="fold")applyFold();recompute()});
+document.getElementById("miny").oninput=e=>{params.minY=+e.target.value;document.getElementById("miny-val").textContent=e.target.value;recompute()};
+document.getElementById("encdate").oninput=e=>{const y=parseInt((e.target.value||"2026").slice(0,4))||2026;params.refYear=y;params.encDate=e.target.value;recompute()};
+["q","f-est","f-mov"].forEach(id=>document.getElementById(id).oninput=renderNomina);
+["cq","cf-est","cf-est-status"].forEach(id=>document.getElementById(id).oninput=renderCtable);
+document.getElementById("af-est").onchange=renderAscenso;
+["conq","conf-est","conf-org"].forEach(id=>document.getElementById(id).oninput=renderCtableFinal);
+
+function fillEstSelect(id){const s=document.getElementById(id);const cur=s.value;s.innerHTML='<option value="">Todos los estamentos</option>'+estList().filter(e=>e!=="ALCALDE").map(e=>`<option value="${e}">${EST_LABEL(e)}</option>`).join("");s.value=cur;}
+/* ===== ANÁLISIS DE DATOS ===== */
+function modByGrade(){const m={};plant.forEach(p=>{const e=(p.e==="ALCALDE")?"DIRECTIVO":p.e;m[e+"|"+p.g]=(m[e+"|"+p.g]||0)+Math.max(0,p.c)});return m;}
+function renderAnalisis(){
+  const mod=modByGrade();const vig=VIGENTE_EG;
+  const ests=["DIRECTIVO","PROFESIONAL","JEFATURA","TECNICO","ADMINISTRATIVO","AUXILIAR"];
+  const grades=new Set();Object.keys(mod).forEach(k=>grades.add(+k.split("|")[1]));Object.keys(vig).forEach(k=>grades.add(+k.split("|")[1]));
+  let creT=0,creN=0,supTot=0;const rows=[];let totV=0,totM=0;
+  ests.forEach(e=>{let cre=0,sup=0,gv=0,gm=0;
+    grades.forEach(g=>{const v=vig[e+"|"+g]||0,mm=mod[e+"|"+g]||0;gv+=v;gm+=mm;cre+=Math.max(0,mm-v);sup+=Math.max(0,v-mm)});
+    totV+=gv;totM+=gm;supTot+=sup;if(TITULO.has(e))creT+=cre;else creN+=cre;
+    rows.push({e,gv,gm,cre,sup,tit:TITULO.has(e)})});
+  const totCre=creT+creN;const pct=totCre?Math.round(100*creT/totCre):0;const cumple=pct>=75;
+  // cuánto falta para 75%
+  const needCut=Math.max(0,Math.ceil(creN-(creT/3)));           // reducir cargos sin título
+  const needAdd=Math.max(0,Math.ceil((0.75*totCre-creT)/0.25)); // agregar cargos con título
+  document.getElementById("an-headline").innerHTML=`
+    <div class="card pad" style="border-left:5px solid ${cumple?'var(--up)':'var(--seal)'}">
+      <div style="display:flex;gap:22px;align-items:center;flex-wrap:wrap">
+        <div style="font-family:Archivo;font-weight:800;font-size:54px;line-height:1;color:${cumple?'var(--up)':'var(--seal)'}">${pct}%</div>
+        <div style="flex:1;min-width:240px">
+          <div style="font-family:Archivo;font-weight:700;font-size:18px">${cumple?'\u2713 Cumple la profesionalización exigida':'\u2717 No alcanza el 75% exigido'}</div>
+          <div style="color:var(--ink2);font-size:13px;margin-top:3px">De los <b>${totCre}</b> cargos creados, <b>${creT}</b> requieren título profesional o técnico. La ley exige al menos el 75%.</div>
+          <div class="bar" style="height:18px;margin-top:12px;max-width:440px"><div class="seg ${cumple?'seg-up':'seg-move'}" style="width:${pct}%">${pct}%</div><div class="seg" style="width:${100-pct}%;background:var(--line2)"></div></div>
+          <div style="max-width:440px;position:relative;height:14px;font-family:'IBM Plex Mono';font-size:10px;color:var(--hold)"><span style="position:absolute;left:calc(75% - 20px)">\u25B2 75%</span></div>
+          ${cumple?'':`<div class="note" style="margin-top:12px;border-color:var(--seal);color:var(--ink)">Para alcanzar el 75% faltaría, por ejemplo, <b>crear ${needCut} cargos administrativos/auxiliares menos</b> o <b>${needAdd} cargos profesionales/técnicos más</b>. Ajuste la planta en el editor y observe el cambio en vivo.</div>`}
+        </div>
+      </div>
+    </div>`;
+  document.getElementById("an-rule").innerHTML=`
+    <div style="font-size:13.5px;line-height:1.7;color:var(--ink2)">
+      Cuando la municipalidad <b>aumenta</b> el total de cargos de su planta, la ley (Art. 49 bis N° 4, Ley N° 20.922) exige que <b>al menos 3 de cada 4 cargos nuevos</b> requieran <b>título profesional o técnico</b>. El cálculo se hace sobre los cargos <b>creados</b>; los cargos suprimidos no aumentan ni disminuyen ese porcentaje.
+      <div style="display:flex;gap:26px;flex-wrap:wrap;margin-top:14px">
+        <div><div class="chip c-up">Requieren título</div><div style="font-size:12px;margin-top:6px">Directivos · Profesionales · Jefaturas · Técnicos</div></div>
+        <div><div class="chip c-hold">No requieren título</div><div style="font-size:12px;margin-top:6px">Administrativos · Auxiliares</div></div>
+      </div>
+    </div>`;
+  const steps=[
+    ["Punto de partida",`La planta vigente tiene <b>${totV}</b> cargos; la nueva planta propuesta tiene <b>${totM}</b>.`],
+    ["\u00bfAumentó la planta?",`Sí: <b>${totM-totV}</b> cargos netos más. Se crean <b>${totCre}</b> y se suprimen <b>${supTot}</b>. Por eso aplica la regla del 75%.`],
+    ["Cargos creados con título",`Profesionales, técnicos, jefaturas y directivos creados: <b>${creT}</b> de <b>${totCre}</b>.`],
+    ["Resultado",`${creT} \u00f7 ${totCre} = <b>${pct}%</b>. ${cumple?'Supera el mínimo del 75%.':'Está bajo el 75% exigido por la ley.'}`]
+  ];
+  document.getElementById("an-steps").innerHTML=`<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px">`+
+    steps.map((s,i)=>`<div class="card pad"><div style="font-family:'IBM Plex Mono';font-size:11px;color:var(--seal)">PASO ${i+1}</div><div style="font-family:Archivo;font-weight:700;font-size:14px;margin:4px 0 6px">${s[0]}</div><div style="font-size:13px;color:var(--ink2)">${s[1]}</div></div>`).join("")+`</div>`;
+  document.getElementById("an-tbody").innerHTML=rows.map(r=>`<tr><td>${EST_LABEL(r.e)}</td><td>${r.tit?'<span class="chip c-up">Sí</span>':'<span class="chip c-hold">No</span>'}</td><td class="mono">${r.gv}</td><td class="mono">${r.gm}</td><td class="mono"><b style="color:${r.cre>0?(r.tit?'var(--up)':'var(--seal)'):'var(--hold)'}">${r.cre>0?'+'+r.cre:'0'}</b>${r.sup>0?` <span style="color:var(--move)">\u2212${r.sup}</span>`:''}</td></tr>`).join("");
+  (function(){const full=document.getElementById("an-full");if(!full)return;
+    const ests2=["DIRECTIVO","PROFESIONAL","JEFATURA","TECNICO","ADMINISTRATIVO","AUXILIAR"];let rr="",tV=0,tM=0;
+    ests2.forEach(e=>{const gs=[...new Set([...Object.keys(mod).filter(k=>k.indexOf(e+"|")===0).map(k=>+k.split("|")[1]),...Object.keys(vig).filter(k=>k.indexOf(e+"|")===0).map(k=>+k.split("|")[1])])].sort((a,b)=>a-b);
+      gs.forEach(g=>{const mm=mod[e+"|"+g]||0,vv=vig[e+"|"+g]||0;if(!mm&&!vv)return;const d=mm-vv;tV+=vv;tM+=mm;
+        rr+=`<tr><td>${EST_LABEL(e)}</td><td class="gcell">${g}.º</td><td class="mono">${vv||'—'}</td><td class="mono">${mm||'—'}</td><td class="mono"><b style="color:${d>0?'var(--up)':d<0?'var(--seal)':'var(--hold)'}">${d>0?'+'+d:(d<0?d:'0')}</b></td></tr>`;});});
+    full.innerHTML=rr;const tot=document.getElementById("an-full-tot");if(tot)tot.innerHTML=`<td colspan="2">Total</td><td class="mono">${tV}</td><td class="mono">${tM}</td><td class="mono"><b style="color:var(--up)">+${tM-tV}</b></td>`;
+  })();
+  document.getElementById("an-kpis").innerHTML=`
+    <div class="kpi a"><div class="lab">Planta vigente</div><div class="val">${totV}</div></div>
+    <div class="kpi a"><div class="lab">Planta nueva</div><div class="val" style="color:var(--navy)">${totM}</div><div class="delta" style="color:var(--up)">+${totM-totV}</div></div>
+    <div class="kpi b"><div class="lab">Cargos creados</div><div class="val">${totCre}</div><div class="delta" style="color:var(--up)">${creT} con título</div></div>
+    <div class="kpi"><div class="lab">Profesionalización</div><div class="val" style="color:${cumple?'var(--up)':'var(--seal)'}">${pct}%</div></div>`;
+}
+/* ===== ALTA MANUAL ===== */
+function nextId(arr){return Math.max(0,...arr.map(x=>x.id))+1;}
+function openAdd(){document.getElementById("ad-nom").value="";document.getElementById("ad-grado").value="";document.getElementById("ad-sy").value="";
+  const es=document.getElementById("ad-est");if(!es.options.length){["DIRECTIVO","PROFESIONAL","JEFATURA","TECNICO","ADMINISTRATIVO","AUXILIAR"].forEach(e=>{const o=document.createElement("option");o.value=e;o.textContent=EST_LABEL(e);es.appendChild(o)})}
+  document.getElementById("ad-note").textContent="Planta: se encasilla en su grado (o el subsistente más cercano). Contrata: se evalúa su elegibilidad para la etapa b).";
+  document.getElementById("addm").classList.add("on");}
+function saveAdd(){const cal=document.getElementById("ad-cal").value;const n=(document.getElementById("ad-nom").value||"").trim();
+  const e=document.getElementById("ad-est").value;const g=parseInt(document.getElementById("ad-grado").value);
+  const l=parseInt(document.getElementById("ad-lista").value)||1;const p=parseInt(document.getElementById("ad-pts").value)||70;const sy=parseInt(document.getElementById("ad-sy").value)||2015;
+  if(!n||!g){document.getElementById("ad-note").textContent="Indique al menos nombre y grado.";return;}
+  if(cal==="planta")FUNCS.push({id:nextId(FUNCS),n,e,g,a:"",p,sy,added:true});
+  else CONTRATA.push({id:nextId(CONTRATA),n,e,g,l,p,sy,added:true});
+  document.getElementById("addm").classList.remove("on");recompute();}
+document.getElementById("btn-add").onclick=openAdd;
+document.getElementById("ad-cancel").onclick=()=>document.getElementById("addm").classList.remove("on");
+document.getElementById("ad-save").onclick=saveAdd;
+document.getElementById("addm").onclick=e=>{if(e.target.id==="addm")document.getElementById("addm").classList.remove("on")};
+(function(){const ys=document.getElementById("reaj-year");if(ys){for(let y=2026;y<=2035;y++){const o=document.createElement("option");o.value=y;o.textContent=y;ys.appendChild(o)}
+  ys.onchange=()=>{reaj.year=+ys.value;renderCost()};
+  const rp=document.getElementById("reaj-pct");rp.oninput=e=>{reaj.pct=parseFloat(e.target.value)||0;renderCost()};}})();
+
+/* ===== SUGERENCIA CONCURSO CON CONTRATA ===== */
+function meritoC(a,b){return ((a.l||9)-(b.l||9))||(b.p-a.p)||((a.sy||9999)-(b.sy||9999));}
+const SIT={"Sin cupo en grado":"Elegible, sin cupo en su grado","Grado suprimido (sin calce)":"Grado de asimilación suprimido","No elegible":"No elegible en b) — postula al concurso"};
+function computeSugerencia(){
+  const ests=["DIRECTIVO","PROFESIONAL","JEFATURA","TECNICO","ADMINISTRATIVO","AUXILIAR"];
+  const avail=CONTRATA.filter(r=>r.st&&r.st!=="Encasilla (b)");
+  const assigns=[];const perEst=[];const usedVac={};
+  // grado objetivo: exacto si subsiste; si el grado fue suprimido (15/16), el último grado del estamento (14)
+  function targetG(r){const S=modGrades[r.e]||new Set();if(S.has(r.g))return r.g;const surv=[...S];return surv.length?Math.max(...surv):null;}
+  const byEG={};avail.forEach(r=>{const tg=targetG(r);r._tg=tg;const k=r.e+"|"+tg;(byEG[k]=byEG[k]||[]).push(r);});
+  Object.keys(byEG).forEach(k=>{
+    const g=+k.split("|")[1];const vac=Math.max(0,(window._vacC[k]||0));
+    const cands=byEG[k].sort(meritoC);
+    cands.forEach((r,idx)=>assigns.push({r,grado:(idx<vac)?g:null,recom:r.sup}));
+    usedVac[k]=Math.min(vac,cands.length);
+  });
+  const byGrade=[];
+  ests.forEach(e=>{
+    [...(modGrades[e]||[])].sort((a,b)=>a-b).forEach(g=>{
+      const k=e+"|"+g;const vac=Math.max(0,(window._vacC[k]||0));
+      const cont=avail.filter(r=>r._tg===g&&r.e===e).length;
+      const match=usedVac[k]||0;
+      if(vac>0||cont>0)byGrade.push({e,g,vac,cont,match,ext:Math.max(0,vac-match)});
+    });
+    let vac=0,match=0;[...(modGrades[e]||[])].forEach(g=>{vac+=Math.max(0,(window._vacC[e+"|"+g]||0))});
+    Object.keys(usedVac).forEach(k=>{if(k.slice(0,k.indexOf("|"))===e)match+=usedVac[k]});
+    const cont=avail.filter(r=>r.e===e).length;
+    perEst.push({e,vac,cont,match,ext:Math.max(0,vac-match)});
+  });
+  window._sug={assigns,perEst,byGrade,avail};
+}
+function renderSugerencia(){
+  computeSugerencia();const {assigns,perEst,avail}=window._sug;
+  const totVac=perEst.reduce((s,x)=>s+x.vac,0),totMatch=perEst.reduce((s,x)=>s+x.match,0),totExt=totVac-totMatch;
+  const cubre=assigns.filter(a=>a.grado!=null).length,sin=assigns.filter(a=>a.grado==null).length;
+  document.getElementById("sg-kpis").innerHTML=`
+    <div class="kpi c"><div class="lab">Cargos a concurso</div><div class="val">${totVac}</div></div>
+    <div class="kpi"><div class="lab">Contrata disponible</div><div class="val" style="color:#2F7D8C">${avail.length}</div></div>
+    <div class="kpi b"><div class="lab">Podría cubrir la contrata</div><div class="val" style="color:var(--up)">${cubre}</div><div class="delta" style="color:var(--hold)">${totVac?Math.round(100*cubre/totVac):0}% del concurso</div></div>
+    <div class="kpi a"><div class="lab">Concurso externo restante</div><div class="val" style="color:var(--navy)">${totExt}</div></div>
+    <div class="kpi c"><div class="lab">Contrata sin cupo de concurso</div><div class="val" style="color:var(--seal)">${sin}</div></div>`;
+  const bg=window._sug.byGrade;
+  document.getElementById("sg-est").innerHTML=bg.length?bg.map(x=>`<tr><td>${EST_LABEL(x.e)}</td><td class="gcell">${x.g}.º</td><td class="mono">${x.vac}</td><td class="mono">${x.cont}</td><td><b style="color:var(--up)">${x.match}</b></td><td><b style="color:${x.ext>0?'var(--navy)':'var(--hold)'}">${x.ext}</b></td></tr>`).join(""):'<tr><td colspan="6" class="count-note" style="padding:14px">No hay cargos a concurso con la configuración actual.</td></tr>';
+  renderSgTable();
+}
+function renderSgTable(){
+  const q=(document.getElementById("sgq").value||"").toLowerCase();const fe=document.getElementById("sgf-est").value,fs=document.getElementById("sgf-sit").value;
+  const rows=window._sug.assigns.filter(a=>{const r=a.r;const okc=(a.grado!=null);
+    return (!q||r.n.toLowerCase().includes(q))&&(!fe||r.e===fe)&&(!fs||(fs==="cubre"&&okc)||(fs==="sin"&&!okc));})
+    .sort((x,y)=>{const a=x.r,b=y.r;const sa=(params.refYear||2026)-(a.sy||9999),sb=(params.refYear||2026)-(b.sy||9999);return EST_ORDER.indexOf(a.e)-EST_ORDER.indexOf(b.e)||(a.g-b.g)||(sb-sa);});
+  const tb=document.getElementById("sg-body");
+  tb.innerHTML=rows.map((a,i)=>{const r=a.r;const cover=a.grado!=null;
+    return `<tr><td class="count-note">${i+1}</td><td>${r.n}</td><td>${EST_LABEL(r.e)}</td><td class="gcell">${r.g}.º</td><td class="mono">${r.sy?((params.refYear||2026)-r.sy)+" años":"—"}</td><td><span class="chip ${r.st==="No elegible"?'c-hold':(r.st==="Grado suprimido (sin calce)"?'c-move':'c-vac')}">${SIT[r.st]||r.st}</span></td>
+      <td>${cover?`<span class="chip c-up">${EST_LABEL(r.e)} ${a.grado}.º</span>${a.recom?' <span class="count-note">(recom. por grado suprimido)</span>':''}`:'<span class="count-note">sin cargo de concurso en su grado — no procede disminución</span>'}</td></tr>`;}).join("");
+  document.getElementById("sg-count").textContent=`${rows.length} de ${window._sug.assigns.length} contrata disponible`;
+  const _tbS=document.getElementById("sg-body");
+  
+}
+function csvSug(){const rows=window._sug.assigns.slice().sort((x,y)=>EST_ORDER.indexOf(x.r.e)-EST_ORDER.indexOf(y.r.e)||((x.grado==null)-(y.grado==null))||meritoC(x.r,y.r))
+  .map((a,i)=>[i+1,a.r.n,EST_LABEL(a.r.e),a.r.g,a.r.l||"",a.r.p||"",SIT[a.r.st]||a.r.st,a.grado!=null?EST_LABEL(a.r.e)+" "+a.grado+"º":"sin cupo de concurso"]);
+  return toCSV(["N","Funcionario","Estamento","GradoAsim","Lista","Puntaje","SituacionB","CargoSugeridoConcurso"],rows);}
+document.getElementById("copy-sgcsv").onclick=e=>cp(csvSug(),e.target);
+document.getElementById("dl-sgcsv").onclick=()=>dl("sugerencia_concurso_contrata.csv",csvSug());
+["sgq","sgf-est","sgf-sit"].forEach(id=>document.getElementById(id).oninput=renderSgTable);
+
+/* ===== ESCENARIOS ===== */
+function scSnapshot(){return {plant:JSON.parse(JSON.stringify(plant)),overrides:JSON.parse(JSON.stringify(overrides)),rules:JSON.parse(JSON.stringify(rules)),params:JSON.parse(JSON.stringify(params)),remun:JSON.parse(JSON.stringify(remun)),reaj:JSON.parse(JSON.stringify(reaj)),funcs:JSON.parse(JSON.stringify(FUNCS)),contrata:JSON.parse(JSON.stringify(CONTRATA)),mejoras:JSON.parse(JSON.stringify(mejoras))};}
+function scRestore(o){
+  if(o.plant)plant=JSON.parse(JSON.stringify(o.plant));
+  Object.keys(overrides).forEach(k=>delete overrides[k]);Object.assign(overrides,o.overrides||{});
+  Object.assign(rules,o.rules||{});Object.assign(params,o.params||{});
+  Object.keys(remun).forEach(k=>delete remun[k]);Object.assign(remun,o.remun||{});
+  Object.assign(reaj,o.reaj||{});Object.keys(mejoras).forEach(k=>delete mejoras[k]);Object.assign(mejoras,o.mejoras||{});
+  if(o.funcs){FUNCS.length=0;o.funcs.forEach(x=>FUNCS.push(x));FUNCS.forEach(f=>{if(/GONZALEZ LOPEZ DANIELA|BARRIA CHATEAU ALVARO/i.test(f.n)){f.jrem=8268462;f.juez=true;}});}
+  if(o.contrata){CONTRATA.length=0;o.contrata.forEach(x=>CONTRATA.push(x));}
+  document.querySelectorAll(".tog").forEach(t=>t.classList.toggle("on",!!rules[t.dataset.k]));
+  const my=document.getElementById("miny");if(my){my.value=params.minY;document.getElementById("miny-val").textContent=params.minY;}
+  const ed=document.getElementById("encdate");if(ed&&params.encDate)ed.value=params.encDate;
+  const rp=document.getElementById("reaj-pct");if(rp)rp.value=reaj.pct;
+  const ry=document.getElementById("reaj-year");if(ry)ry.value=reaj.year;
+  buildRemun();recompute();
+}
+function scStoreGet(){try{return JSON.parse(localStorage.getItem("enc_demo_los_aromos_scen")||"{}");}catch(e){return window._scMem||{};}}
+function scStoreSet(o){try{localStorage.setItem("enc_demo_los_aromos_scen",JSON.stringify(o));}catch(e){window._scMem=o;}}
+function scMsg(t){const n=document.getElementById("sc-note");if(n){n.style.display="block";n.textContent=t;setTimeout(()=>{n.style.display="none";},2600);}}
+function renderScenarios(){
+  const store=scStoreGet();const keys=Object.keys(store).sort((a,b)=>(store[b].t||0)-(store[a].t||0));
+  const L=document.getElementById("sc-list");if(!L)return;
+  if(!keys.length){L.innerHTML='<span class="count-note">Sin escenarios guardados.</span>';return;}
+  L.innerHTML=`<table style="width:100%"><tbody>`+keys.map(k=>`<tr><td style="padding:6px 8px;font-family:Archivo;font-weight:600">${k}</td><td class="count-note" style="padding:6px 8px">${store[k].d||""}</td><td style="padding:6px 8px;text-align:right;white-space:nowrap"><button class="mini-btn" data-load="${encodeURIComponent(k)}">Cargar</button> <button class="mini-btn" data-del="${encodeURIComponent(k)}" style="border-color:var(--seal);color:var(--seal)">Eliminar</button></td></tr>`).join("")+`</tbody></table>`;
+  L.querySelectorAll("[data-load]").forEach(b=>b.onclick=()=>{const k=decodeURIComponent(b.dataset.load);scRestore(scStoreGet()[k].s);scMsg("Escenario \u00ab"+k+"\u00bb cargado.");});
+  L.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{const k=decodeURIComponent(b.dataset.del);const st=scStoreGet();delete st[k];scStoreSet(st);renderScenarios();scMsg("Escenario eliminado.");});
+}
+(function(){
+  const sv=document.getElementById("sc-save");if(!sv)return;
+  sv.onclick=()=>{const nm=(document.getElementById("sc-name").value||"").trim();if(!nm){scMsg("Indique un nombre.");return;}
+    const st=scStoreGet();const t=tallies();
+    st[nm]={s:scSnapshot(),t:Date.now(),d:`planta ${t.cap} · a ${t.encA} · b ${t.encB} · concurso ${t.conc}`};
+    scStoreSet(st);document.getElementById("sc-name").value="";renderScenarios();scMsg("Escenario \u00ab"+nm+"\u00bb guardado.");};
+  document.getElementById("sc-export").onclick=()=>{const nm=(document.getElementById("sc-name").value||"escenario").trim()||"escenario";
+    dl(nm.replace(/\s+/g,"_")+".json",JSON.stringify({name:nm,scenario:scSnapshot()},null,2));};
+  document.getElementById("sc-import").onchange=e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();
+    rd.onload=()=>{try{const o=JSON.parse(rd.result);const sc=o.scenario||o;scRestore(sc);
+      const nm=o.name||f.name.replace(/\.json$/,"");const st=scStoreGet();const t=tallies();
+      st[nm]={s:scSnapshot(),t:Date.now(),d:`importado · planta ${t.cap}`};scStoreSet(st);renderScenarios();scMsg("Escenario \u00ab"+nm+"\u00bb importado y cargado.");}
+      catch(err){scMsg("Archivo no válido.");}};rd.readAsText(f);e.target.value="";};
+})();
+
+/* ===== SEED NOMINADOS + MEJORAS ART.1° ===== */
+(function seedNom(){
+  FUNCS.forEach(f=>{
+    if((f.e==="DIRECTIVO"&&f.g>=3)||f.a||(targetEst(f.e)==="PROFESIONAL"&&/Juzgado/i.test(f.dep||""))||(targetEst(f.e)==="PROFESIONAL"&&/Asesor|Juridic|Urban/i.test((f.dep||"")+(f.dir||"")))) f.nom=true;
+  });
+  FUNCS.forEach(f=>{if(f.a&&mejoras[f.id]==null)mejoras[f.id]=f.g-1;});
+})();
+/* ===== ESCENARIO SEMILLA: DOTACIÓN VIGENTE ===== */
+(function seedDotacion(){
+  try{localStorage.removeItem("enc_demo_los_aromos_scen");}catch(e){}
+  window._scMem={};
+  return;
+  /* seed deshabilitado en demo */
+  try{
+    const st=scStoreGet();
+    if(!st["Dotación vigente"]){
+      st["Dotación vigente"]={s:scSnapshot(),t:Date.now(),d:`planta 481 · titulares ${FUNCS.length} · escenario por defecto`};
+      scStoreSet(st);
+    }
+  }catch(e){}
+})();
+
+/* ===== ORGANIGRAMA ===== */
+const ESTAB={"DIRECTIVO":"Dir","PROFESIONAL":"Prof","JEFATURA":"Jef","TECNICO":"Téc","ESPECIALIZADO/TECNICO":"Téc","ASISTENTE SOCIAL O PROFESOR DE ESTADO":"Prof","ADMINISTRATIVO":"Adm","AUXILIAR":"Aux","ALCALDE":"Alc"};
+function orgData(){
+  const dirs={};
+  function add(dir,dep,p){
+    dir=dir||"Sin asignar";dep=dep||dir;
+    const D=dirs[dir]=dirs[dir]||{deps:{},p:0,c:0,s:0};
+    const U=D.deps[dep]=D.deps[dep]||{list:[],p:0,c:0,s:0};
+    U.list.push(p);
+    if(p.t==="P"){D.p++;U.p++}else if(p.t==="C"){D.c++;U.c++}else{D.s++;U.s++}
+  }
+  FUNCS.forEach(f=>add(f.dir,f.dep,{n:f.n,g:f.g,e:f.e,t:"P"}));
+  CONTRATA.forEach(r=>add(r.dir,r.dep,{n:r.n,g:r.g,e:r.e,t:"C"}));
+  SUP.forEach(s=>add(s.dir,s.dep,{n:s.n,g:s.g,e:s.e,t:"S"}));
+  return dirs;
+}
+function renderOrg(){
+  const q=(document.getElementById("orgq").value||"").toLowerCase();
+  const ft=document.getElementById("org-tipo").value;
+  const dirs=orgData();
+  const totP=FUNCS.length,totC=CONTRATA.length,totS=SUP.length;
+  const nDeps=Object.values(dirs).reduce((s,d)=>s+Object.keys(d.deps).length,0);
+  document.getElementById("org-kpis").innerHTML=`
+    <div class="kpi a"><div class="lab">Dotación total</div><div class="val" style="color:var(--navy)">${totP+totC+totS}</div></div>
+    <div class="kpi b"><div class="lab">Planta</div><div class="val">${totP}</div></div>
+    <div class="kpi"><div class="lab">Contrata</div><div class="val" style="color:#2F7D8C">${totC}</div></div>
+    <div class="kpi"><div class="lab">Suplencia</div><div class="val" style="color:#8A6A2F">${totS}</div></div>
+    <div class="kpi a"><div class="lab">Direcciones</div><div class="val" style="font-size:24px">${Object.keys(dirs).length}</div></div>
+    <div class="kpi a"><div class="lab">Unidades</div><div class="val" style="font-size:24px">${nDeps}</div></div>`;
+  document.getElementById("org-tot").textContent=`${totP+totC+totS} funcionarios`;
+  const T=document.getElementById("org-tree");T.innerHTML="";
+  const match=p=>(!q||p.n.toLowerCase().includes(q))&&(!ft||p.t===ft);
+  Object.keys(dirs).sort((a,b)=>{const A=dirs[a],B=dirs[b];return (B.p+B.c+B.s)-(A.p+A.c+A.s)}).forEach(dn=>{
+    const D=dirs[dn];
+    const vis={};let anyVis=false;
+    Object.keys(D.deps).forEach(u=>{vis[u]=D.deps[u].list.filter(match);if(vis[u].length)anyVis=true;});
+    if((q||ft)&&!anyVis)return;
+    const tot=D.p+D.c+D.s;
+    const div=document.createElement("div");div.className="org-dir"+((q&&anyVis)?" open":"");
+    const bar=`<div class="minibar">${D.p?`<div style="width:${100*D.p/tot}%;background:var(--hold)"></div>`:""}${D.c?`<div style="width:${100*D.c/tot}%;background:#2F7D8C"></div>`:""}${D.s?`<div style="width:${100*D.s/tot}%;background:#C79A4B"></div>`:""}</div>`;
+    const depsHtml=Object.keys(D.deps).sort((a,b)=>(D.deps[b].list.length)-(D.deps[a].list.length)).map(u=>{
+      const U=D.deps[u];const shown=(q||ft)?vis[u]:U.list;
+      if((q||ft)&&!shown.length)return "";
+      const people=shown.slice().sort((x,y)=>x.g-y.g||x.n.localeCompare(y.n)).map(p=>
+        `<span class="pers"><span class="pg">${p.g}º</span>${p.n} <span class="badge-${p.t.toLowerCase()}">${p.t==="P"?"Planta":p.t==="C"?"Contrata":"Supl."} · ${ESTAB[p.e]||p.e}</span></span>`).join("");
+      return `<div class="org-dep${q?" open":""}"><div class="org-dph"><span class="car">▸</span><span class="dn">${u}</span>
+        <span class="org-stat"><span><b>${U.p}</b>P</span><span style="color:#256270"><b>${U.c}</b>C</span>${U.s?`<span style="color:#8A6A2F"><b>${U.s}</b>S</span>`:""}</span></div>
+        <div class="org-people">${people||'<span class="count-note">sin coincidencias</span>'}</div></div>`;
+    }).join("");
+    div.innerHTML=`<div class="org-dh"><span class="car">▸</span><span class="nm">${dn}</span>${bar}
+      <span class="org-stat"><span><b>${D.p}</b> planta</span><span style="color:#256270"><b>${D.c}</b> contrata</span>${D.s?`<span style="color:#8A6A2F"><b>${D.s}</b> supl.</span>`:""}<span><b>${tot}</b> total</span></span></div>
+      <div class="org-deps">${depsHtml}</div>`;
+    T.appendChild(div);
+    div.querySelector(".org-dh").onclick=()=>div.classList.toggle("open");
+    div.querySelectorAll(".org-dph").forEach(x=>x.onclick=e=>{e.stopPropagation();x.closest(".org-dep").classList.toggle("open")});
+  });
+}
+function csvOrg(){const rows=[];
+  FUNCS.forEach(f=>rows.push([f.dir||"Sin asignar",f.dep||"",f.n,"Planta",EST_LABEL(targetEst(f.e)),f.g]));
+  CONTRATA.forEach(r=>rows.push([r.dir||"Sin asignar",r.dep||"",r.n,"Contrata",EST_LABEL(r.e),r.g]));
+  SUP.forEach(s=>rows.push([s.dir||"",s.dep||"",s.n,"Suplencia",EST_LABEL(s.e)||s.e,s.g]));
+  rows.sort((a,b)=>a[0].localeCompare(b[0])||a[1].localeCompare(b[1])||a[5]-b[5]);
+  return toCSV(["Direccion","Departamento","Funcionario","Calidad","Estamento","Grado"],rows);}
+
+
+document.querySelectorAll(".org-dir").forEach(d=>d.classList.toggle("open",open));document.querySelectorAll(".org-dep").forEach(d=>d.classList.toggle("open",open));
+
+
+
+/* MEJORAS-JS */
+/* ===== MEJORAS ART.1° (editor) ===== */
+/* ===== REQUISITOS DEL CARGO ===== */
+function renderRequisitos(){
+  const wrap=document.getElementById("requisitos-panel");if(!wrap)return;
+  const items=plant.filter(m=>m.c>0).slice().sort((a,b)=>EST_ORDER.indexOf(targetEst(a.e))-EST_ORDER.indexOf(targetEst(b.e))||a.g-b.g);
+  wrap.innerHTML=`<div class="twrap"><table><thead><tr><th>Estamento</th><th>Grado</th><th>Cargos</th><th>N.º a concurso</th><th>Años de experiencia</th><th>Profesión / especialización</th></tr></thead><tbody>`+
+   items.map(m=>`<tr><td>${EST_LABEL(targetEst(m.e))}</td><td class="gcell">${m.g}.º</td><td class="mono">${m.c}</td>
+     <td><input class="rq2" data-e="${m.e}" data-g="${m.g}" type="number" min="0" max="${m.c}" value="${m.rq||''}" placeholder="0" style="width:46px"></td>
+     <td><input class="exp2" data-e="${m.e}" data-g="${m.g}" type="number" min="0" value="${m.exp!=null?m.exp:''}" placeholder="—" style="width:54px"></td>
+     <td><input class="prof2" data-e="${m.e}" data-g="${m.g}" value="${(m.prof||'').replace(/"/g,'&quot;')}" placeholder="p. ej. Título profesional del área" style="width:100%;min-width:240px"></td></tr>`).join("")+
+   `</tbody></table></div><div class="count-note" style="margin-top:6px">${items.length} grados con cargos · los años de experiencia y la profesión son requisitos informativos del cargo</div>`;
+  wrap.querySelectorAll(".rq2").forEach(i=>i.onchange=()=>{const m=plant.find(x=>x.e===i.dataset.e&&x.g===+i.dataset.g);if(m){m.rq=Math.max(0,Math.min(m.c,parseInt(i.value)||0));recompute();}});
+  wrap.querySelectorAll(".exp2").forEach(i=>i.onchange=()=>{const m=plant.find(x=>x.e===i.dataset.e&&x.g===+i.dataset.g);if(m)m.exp=(i.value===""?null:parseInt(i.value));});
+  wrap.querySelectorAll(".prof2").forEach(i=>i.oninput=()=>{const m=plant.find(x=>x.e===i.dataset.e&&x.g===+i.dataset.g);if(m)m.prof=i.value;});
+}
+
+function renderMejoras(){
+  const wrap=document.getElementById("mejoras-panel");if(!wrap)return;
+  const noms=FUNCS.filter(f=>f.nom).sort((a,b)=>EST_ORDER.indexOf(targetEst(a.e))-EST_ORDER.indexOf(targetEst(b.e))||a.g-b.g||a.n.localeCompare(b.n));
+  const on=rules.art1;
+  wrap.innerHTML=`<div class="note" style="margin-bottom:10px${on?'':';border-color:var(--seal)'}">${on?'Mejoras de Grado activas. Deje el grado en blanco para no aplicar mejora.':'Las Mejoras de Grado están desactivadas en Parámetros; los valores no se aplican hasta activarlas.'}</div>
+  <div class="twrap"><table><thead><tr><th>Cargo nominado</th><th>Dependencia</th><th>Estamento</th><th>Grado vigente</th><th>Grado con mejora</th></tr></thead><tbody>`+
+  noms.map(f=>{const tgt=mejoras[f.id]!=null?mejoras[f.id]:'';const applied=mejoras[f.id]!=null&&mejoras[f.id]<f.g;
+    return `<tr${applied?' style="background:var(--up-bg,#EAF3EC)"':''}><td>${f.n}</td><td class="count-note" style="font-size:11px">${f.dir||''}</td><td>${EST_LABEL(targetEst(f.e))}</td><td class="gcell">${f.g}.º</td><td><input class="mej-in" data-id="${f.id}" type="number" min="1" max="${f.g-1}" value="${tgt}" placeholder="${f.g}" style="width:52px"> ${applied?'<span class="chip c-up" style="font-size:9px">mejora</span>':''}</td></tr>`;}).join("")+
+  `</tbody></table></div><div class="count-note" style="margin-top:6px">${noms.length} cargos nominados · ${Object.keys(mejoras).length} con mejora configurada</div>`;
+  wrap.querySelectorAll(".mej-in").forEach(inp=>inp.onchange=()=>{const id=+inp.dataset.id;const f=FUNCS.find(x=>x.id===id);const v=parseInt(inp.value);
+    if(!isNaN(v)&&v>=1&&v<f.g)mejoras[id]=v;else delete mejoras[id];recompute();});
+}
+
+function renderAll(){renderEditor();renderResumen();renderLadder();renderNomina();renderContrata();renderAscenso();renderConsolidado();renderSugerencia();renderAnalisis();renderCost();renderScenarios();renderMejoras();renderValida();fillEstSelect("af-est");fillEstSelect("conf-est");}
+(function init(){
+  const fe=document.getElementById("f-est");
+  [["DIRECTIVO","Directivo"],["PROFESIONAL","Profesional"],["ASISTENTE SOCIAL O PROFESOR DE ESTADO","Asistente Social"],["JEFATURA","Jefatura"],["ESPECIALIZADO/TECNICO","Especializado/Técnico"],["ADMINISTRATIVO","Administrativo"],["AUXILIAR","Auxiliar"]].forEach(([v,l])=>{const o=document.createElement("option");o.value=v;o.textContent=l;fe.appendChild(o)});
+  buildRemun();recompute();
+})();
+</script>
+</body></html>
